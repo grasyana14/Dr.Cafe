@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="api.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #faf6f1;
+      color: #3b2214;
+      min-height: 100vh;
+    }
+
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+      align-items: flex-start;
+    }
+
+    /* Non-Scrolling Left Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 245px;
+      background: #3b2214;
+      color: #f5ebe0;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: width 0.22s ease, padding 0.22s ease;
+      z-index: 40;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      padding: 0;
+      border-right: none;
+    }
+
+    .sidebar-inner {
+      min-width: 213px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 18px;
+    }
+
+    .sidebar-logo-slot {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px dashed #cfa980;
+      background: rgba(207, 169, 128, 0.14);
+      color: #cfa980;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-logo-slot.has-logo {
+      border-style: solid;
+      background: #ffffff;
+    }
+
+    .sidebar-logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sidebar-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 21px;
+      color: #cfa980;
+      line-height: 1.1;
+    }
+
+    .sidebar-tagline {
+      font-size: 10px;
+      color: #cbb6a5;
+      margin-top: 2px;
+    }
+
+    .btn-collapse-sidebar {
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f5ebe0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-collapse-sidebar:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #dcc9b8;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .sidebar-nav a:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .sidebar-nav a.active {
+      background: #9c6633;
+      color: #ffffff;
+    }
+
+    .nav-badge {
+      background: #cfa980;
+      color: #24130a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 16px;
+    }
+
+    .manager-info {
+      font-size: 12px;
+      color: #e6d6c6;
+      padding: 0 8px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .btn-logout {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #b57c45;
+      background: #9c6633;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-logout:hover {
+      background: #7c4e24;
+    }
+
+    /* Main Workspace */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 0 32px 32px;
+    }
+
+    /* Sticky Always-Visible Header */
+    .page-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 246, 241, 0.96);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 22px 0 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e6d8c8;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid #d8c3ab;
+      background: #ffffff;
+      color: #3b2214;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-menu-toggle:hover {
+      background: #f2e7da;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #24130a;
+    }
+
+    .page-sub {
+      font-size: 13px;
+      color: #7a6555;
+      margin-top: 2px;
+    }
+
+    .header-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary-link {
+      text-decoration: none;
+      background: #3b2214;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      transition: background 0.2s ease;
+    }
+
+    .btn-primary-link:hover {
+      background: #9c6633;
+    }
+
+    .btn-secondary-link {
+      text-decoration: none;
+      background: #ffffff;
+      color: #3b2214;
+      border: 1px solid #d8c3ab;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      transition: background 0.2s ease;
+    }
+
+    .btn-secondary-link:hover {
+      background: #f2e7da;
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid #e6d8c8;
+      border-radius: 14px;
+      padding: 16px 18px;
+      box-shadow: 0 4px 14px rgba(59, 34, 20, 0.04);
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .kpi-card.clickable {
+      cursor: pointer;
+    }
+
+    .kpi-card.clickable:hover {
+      transform: translateY(-2px);
+      border-color: #9c6633;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #7a6555;
+    }
+
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 800;
+      color: #24130a;
+      margin-top: 4px;
+    }
+
+    .kpi-hint {
+      font-size: 11px;
+      color: #82491b;
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 22px;
+      align-items: start;
+      margin-bottom: 22px;
+    }
+
+    .card-box {
+      background: #ffffff;
+      border: 1px solid #e6d8c8;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(59, 34, 20, 0.04);
+    }
+
+    .card-heading {
+      font-size: 16px;
+      font-weight: 800;
+      color: #24130a;
+      margin-bottom: 14px;
+    }
+
+    /* Pie Chart Card */
+    .pie-wrap {
+      background: #cfa980;
+      border-radius: 14px;
+      padding: 18px 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .pie-circle {
+      width: 185px;
+      height: 185px;
+      border-radius: 50%;
+      box-shadow: 0 6px 16px rgba(36, 19, 10, 0.18);
+      background: #e6d8c8;
+    }
+
+    .legend-list {
+      list-style: none;
+      font-size: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px 12px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 600;
+      color: #3b2214;
+      cursor: pointer;
+      padding: 3px 5px;
+      border-radius: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .legend-item:hover {
+      background: #f5ede3;
+    }
+
+    .legend-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* Filter Bar & Table */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .filter-input,
+    .filter-select {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid #d8c3ab;
+      background: #faf6f1;
+      font-family: inherit;
+      font-size: 13px;
+      color: #3b2214;
+      outline: none;
+    }
+
+    .filter-input {
+      flex: 1;
+      min-width: 180px;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 11px 14px;
+      background: #f5ede3;
+      color: #24130a;
+      font-weight: 800;
+      border-bottom: 1px solid #e6d8c8;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 11px 14px;
+      border-bottom: 1px solid #f2e8dc;
+      vertical-align: top;
+    }
+
+    .status-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .st-ok { background: #dcfce7; color: #166534; }
+    .st-low { background: #fef3c7; color: #92400e; }
+    .st-crit { background: #fee2e2; color: #991b1b; }
+    .st-over { background: #e0f2fe; color: #075985; }
+
+    @media (max-width: 960px) {
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 760px) {
+      .admin-layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: auto;
+        width: 100%;
+      }
+      .sidebar.collapsed {
+        display: none;
+      }
+      .sidebar-inner {
+        min-width: 0;
+        height: auto;
+      }
+      .main-area {
+        width: 100%;
+        padding: 0 18px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-layout">
+    <!-- Non-Scrolling Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-inner">
+        <div>
+          <div class="sidebar-brand">
+            <div class="sidebar-logo-slot" id="sidebarLogoSlot">Logo</div>
+            <div>
+              <div class="sidebar-title">Dr. Café</div>
+              <div class="sidebar-tagline">Brewing Connections, One Cup at a Time</div>
+            </div>
+            <button
+              type="button"
+              class="btn-collapse-sidebar"
+              title="Hide menu"
+              onclick="toggleSidebar()"
+            >✕</button>
+          </div>
+
+          <nav class="sidebar-nav">
+            <a href="AdminDashboard.html" class="active">Dashboard</a>
+            <a href="AdminOrders.html">
+              <span>Orders Queue</span>
+              <span class="nav-badge" id="activeQueueCount">0</span>
+            </a>
+            <a href="AdminInventory.html">Daily Stock Records</a>
+            <a href="AdminSales.html">Sales</a>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="manager-info" id="managerDisplay"></div>
+          <button type="button" class="btn-logout" onclick="logoutAdmin()">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Content -->
+    <main class="main-area">
+      <div class="page-header">
+        <div class="title-group">
+          <button
+            type="button"
+            class="btn-menu-toggle"
+            id="mainMenuToggle"
+            title="Toggle menu"
+            onclick="toggleSidebar()"
+          >☰</button>
+          <div>
+            <h1 class="page-title">Inventory & Sales Overview</h1>
+            <p class="page-sub" id="syncSubtitle">Live stock summary synced with Daily Stock Records</p>
+          </div>
+        </div>
+        <div class="header-links">
+          <a href="AdminSales.html" class="btn-secondary-link">View Sales Report →</a>
+          <a href="AdminInventory.html" class="btn-primary-link">Update Stock Records</a>
+        </div>
+      </div>
+
+      <!-- KPI Summary Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card clickable" onclick="window.location.href='AdminSales.html'">
+          <div class="kpi-label">Total Sales</div>
+          <div class="kpi-value" id="kpiTotalSales">₱0.00</div>
+          <div class="kpi-hint" id="kpiTodaySalesHint">Today: ₱0.00 • View Sales →</div>
+        </div>
+        <div class="kpi-card clickable" onclick="window.location.href='AdminOrders.html'">
+          <div class="kpi-label">Customer Orders</div>
+          <div class="kpi-value" id="kpiOrdersCount">0</div>
+          <div class="kpi-hint" id="kpiOrdersRevenue">0 active in queue</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Total Stock Items</div>
+          <div class="kpi-value" id="kpiTotalItems">0</div>
+          <div class="kpi-hint">Tracked ingredients & supplies</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Low / Out Alerts</div>
+          <div class="kpi-value" id="kpiAlertItems" style="color: #991b1b;">0</div>
+          <div class="kpi-hint">Needs restock attention</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">In Stock / Overstocked</div>
+          <div class="kpi-value" id="kpiHealthyItems" style="color: #166534;">0</div>
+          <div class="kpi-hint">Available for service</div>
+        </div>
+      </section>
+
+      <div class="dashboard-grid">
+        <!-- Left Pie Chart & Dynamic Category Legend -->
+        <section class="card-box">
+          <h2 class="card-heading">Category Distribution</h2>
+
+          <div class="pie-wrap">
+            <div class="pie-circle" id="dynamicPieChart" aria-label="Inventory Category Pie Chart"></div>
+          </div>
+
+          <ul class="legend-list" id="dynamicLegend"></ul>
+          <p style="font-size: 11px; color: #7a6555; margin-top: 12px;">
+            Tip: Click a category above to filter the stock table.
+          </p>
+        </section>
+
+        <!-- Right Stock Table -->
+        <section class="card-box">
+          <h2 class="card-heading">Current Stock Items</h2>
+
+          <div class="filter-bar">
+            <input
+              type="text"
+              id="searchStock"
+              class="filter-input"
+              placeholder="Search item name..."
+              oninput="renderTable()"
+            />
+            <select id="categoryFilter" class="filter-select" onchange="renderTable()">
+              <option value="All">All Categories</option>
+            </select>
+            <select id="statusFilter" class="filter-select" onchange="renderTable()">
+              <option value="All">All Statuses</option>
+              <option value="In stock">In stock</option>
+              <option value="Low stock">Low stock</option>
+              <option value="Critical">Critical</option>
+              <option value="Overstocked">Overstocked</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Item Name</th>
+                  <th>Quantity</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="stockTableBody"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Recent Customer Orders -->
+      <section class="card-box">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <h2 class="card-heading" style="margin-bottom: 0;">Recent Customer Orders</h2>
+          <div style="display: flex; gap: 14px; align-items: center;">
+            <a href="AdminSales.html" style="font-size: 12px; font-weight: 700; color: #82491b; text-decoration: none;">Sales Breakdown →</a>
+            <a href="AdminOrders.html" style="font-size: 12px; font-weight: 700; color: #82491b; text-decoration: none;">Open Orders Queue →</a>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Order No.</th>
+                <th>Customer</th>
+                <th>Dining / Table</th>
+                <th>Items</th>
+                <th>Payment</th>
+                <th>Total</th>
+              </tr>
+            </thead>
+            <tbody id="ordersTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const SIDEBAR_LOGO_SRC = "images/logo.jpg   ";
+
+    const logoSlot = document.getElementById("sidebarLogoSlot");
+    if (SIDEBAR_LOGO_SRC.trim() !== "") {
+      logoSlot.classList.add("has-logo");
+      logoSlot.innerHTML = `<img src="${SIDEBAR_LOGO_SRC.trim()}" alt="Dr. Cafe Logo" />`;
+    }
+
+    function formatUserPosition(session) {
+      if (!session) return "Staff";
+      const rawPos =
+        session.position ||
+        session.jobTitle ||
+        session.role ||
+        session.userRole ||
+        session.designation ||
+        session.accountType ||
+        session.type ||
+        "";
+
+      const cleaned = String(rawPos).trim();
+      if (!cleaned) return "Staff";
+
+      return cleaned
+        .replace(/[_-]+/g, " ")
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+    }
+
+    const adminSession = JSON.parse(localStorage.getItem("drcafe_admin"));
+    if (!adminSession) {
+      window.location.href = "AdminLogin.html";
+    } else {
+      const userName = adminSession.name || "User";
+      const userPosition = formatUserPosition(adminSession);
+      document.getElementById("managerDisplay").textContent = `${userPosition}: ${userName}`;
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem("drcafe_admin");
+      window.location.href = "AdminLogin.html";
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.toggle("collapsed");
+      localStorage.setItem("drcafe_sidebar_collapsed", sidebar.classList.contains("collapsed") ? "1" : "0");
+    }
+
+    function closeSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.add("collapsed");
+      localStorage.setItem("drcafe_sidebar_collapsed", "1");
+    }
+
+    if (localStorage.getItem("drcafe_sidebar_collapsed") === "1") {
+      document.getElementById("sidebar").classList.add("collapsed");
+    }
+
+    // Automatically close sidebar once a navigation tab is chosen
+    document.querySelectorAll(".sidebar-nav a").forEach(link => {
+      link.addEventListener("click", (e) => {
+        closeSidebar();
+        const href = link.getAttribute("href");
+        if (href && href !== "#") {
+          e.preventDefault();
+          setTimeout(() => {
+            window.location.href = href;
+          }, 140);
+        }
+      });
+    });
+
+    const FALLBACK_STOCK = [
+      { name: "Coffee Beans", sub: "Medium Roast", category: "Beans", qty: 14.5, unit: "kg", min: 10 },
+      { name: "Milk", sub: "Whole", category: "Dairy", qty: 28, unit: "L", min: 30 },
+      { name: "Sugar", sub: "White", category: "Supplies", qty: 9.2, unit: "kg", min: 5 },
+      { name: "Chocolate Syrup", sub: "Dark", category: "Supplies", qty: 1.8, unit: "L", min: 3 },
+      { name: "Flour", sub: "All-Purpose", category: "Supplies", qty: 4, unit: "kg", min: 5 },
+      { name: "Eggs", sub: "Large", category: "Dairy", qty: 0, unit: "Units", min: 12 },
+      { name: "Napkins", sub: "Dispenser", category: "Supplies", qty: 2500, unit: "Units", min: 500 },
+      { name: "Cups", sub: "12oz", category: "Supplies", qty: 5000, unit: "Units", min: 1000 },
+      { name: "Pastry Boxes", sub: "Standard", category: "Supplies", qty: 15, unit: "Units", min: 10 }
+    ];
+
+    const CATEGORY_COLORS = {
+      Beans: "#82491b",
+      Dairy: "#f5b066",
+      Supplies: "#808000",
+      Coffee: "#4a80f5",
+      Tea: "#57cc8a",
+      Milk: "#fce055",
+      Creamer: "#f07178",
+      Syrup: "#e86ed0",
+      Toppings: "#7cb342",
+      Packaging: "#a88bfa"
+    };
+
+    let STOCK_ITEMS = [];
+    let ordersCache = JSON.parse(localStorage.getItem("drcafe_orders") || "[]");
+    let salesSummaryCache = null;
+    let todaySalesSummaryCache = null;
+
+    function formatPeso(n) {
+      return `₱${Number(n || 0).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })}`;
+    }
+
+    function deriveStatus(item) {
+      if (item.status) return item.status;
+      const min = typeof item.min === "number" ? item.min : 5;
+      if (item.qty <= 0) return "Critical";
+      if (item.qty < min) return "Low stock";
+      if (item.qty >= min * 4) return "Overstocked";
+      return "In stock";
+    }
+
+    function normalizeStockItems(rawItems) {
+      return rawItems.map(item => ({
+        name: item.name,
+        sub: item.sub || "",
+        qty: Number(item.qty) || 0,
+        unit: item.unit ? ` ${item.unit}` : "",
+        category: item.category,
+        status: deriveStatus(item)
+      }));
+    }
+
+    function getStatusClass(status) {
+      const normalized = status.toLowerCase();
+      if (normalized === "in stock") return "st-ok";
+      if (normalized === "low stock") return "st-low";
+      if (normalized === "critical" || normalized === "out of stock") return "st-crit";
+      return "st-over";
+    }
+
+    function populateCategoryFilter() {
+      const select = document.getElementById("categoryFilter");
+      const currentVal = select.value;
+      const uniqueCats = [...new Set(STOCK_ITEMS.map(i => i.category))];
+      select.innerHTML = `<option value="All">All Categories</option>` +
+        uniqueCats.map(cat => `<option value="${cat}">${cat}</option>`).join("");
+      if (uniqueCats.includes(currentVal)) {
+        select.value = currentVal;
+      }
+    }
+
+    function renderKPIs() {
+      const total = STOCK_ITEMS.length;
+      const alerts = STOCK_ITEMS.filter(i => {
+        const s = i.status.toLowerCase();
+        return s.includes("low") || s.includes("critical") || s.includes("out");
+      }).length;
+      const healthy = total - alerts;
+
+      const activeOrders = ordersCache.filter(o => (o.status || "Pending") !== "Served").length;
+
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+
+      const fallbackTotalRevenue = ordersCache.reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+      const fallbackTodayRevenue = ordersCache
+        .filter(o => o.createdAt && new Date(o.createdAt) >= todayStart)
+        .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+      const totalRevenue = salesSummaryCache ? salesSummaryCache.totalRevenue : fallbackTotalRevenue;
+      const todayRevenue = todaySalesSummaryCache ? todaySalesSummaryCache.totalRevenue : fallbackTodayRevenue;
+
+      document.getElementById("activeQueueCount").textContent = activeOrders;
+      document.getElementById("kpiTotalSales").textContent = formatPeso(totalRevenue);
+      document.getElementById("kpiTodaySalesHint").textContent = `Today: ${formatPeso(todayRevenue)} • View Sales →`;
+      document.getElementById("kpiOrdersCount").textContent = ordersCache.length;
+      document.getElementById("kpiOrdersRevenue").textContent = `${activeOrders} active in queue`;
+      document.getElementById("kpiTotalItems").textContent = total;
+      document.getElementById("kpiAlertItems").textContent = alerts;
+      document.getElementById("kpiHealthyItems").textContent = healthy;
+    }
+
+    function renderChartAndLegend() {
+      const totalsByCat = {};
+      STOCK_ITEMS.forEach(item => {
+        totalsByCat[item.category] = (totalsByCat[item.category] || 0) + Math.max(0, item.qty);
+      });
+
+      const entries = Object.entries(totalsByCat);
+      const grandTotal = entries.reduce((sum, [, val]) => sum + val, 0);
+
+      const pieEl = document.getElementById("dynamicPieChart");
+      const legendEl = document.getElementById("dynamicLegend");
+
+      if (grandTotal <= 0 || entries.length === 0) {
+        pieEl.style.background = "#e6d8c8";
+        legendEl.innerHTML = `<li class="legend-item">No stock quantities available</li>`;
+        return;
+      }
+
+      let currentDeg = 0;
+      const gradientParts = [];
+      const fallbackPalette = ["#4a80f5", "#f07178", "#57cc8a", "#fce055", "#e86ed0", "#82491b"];
+
+      legendEl.innerHTML = entries.map(([cat, val], idx) => {
+        const pct = (val / grandTotal) * 100;
+        const deg = (val / grandTotal) * 360;
+        const start = currentDeg.toFixed(2);
+        const end = (currentDeg + deg).toFixed(2);
+        currentDeg += deg;
+
+        const color = CATEGORY_COLORS[cat] || fallbackPalette[idx % fallbackPalette.length];
+        gradientParts.push(`${color} ${start}deg ${end}deg`);
+
+        return `
+          <li class="legend-item" onclick="filterByLegend('${cat}')">
+            <span class="legend-dot" style="background:${color};"></span>
+            <span>${cat} (${pct.toFixed(1)}%)</span>
+          </li>
+        `;
+      }).join("");
+
+      pieEl.style.background = `conic-gradient(${gradientParts.join(", ")})`;
+    }
+
+    function filterByLegend(category) {
+      document.getElementById("categoryFilter").value = category;
+      renderTable();
+    }
+
+    function renderTable() {
+      const search = document.getElementById("searchStock").value.trim().toLowerCase();
+      const cat = document.getElementById("categoryFilter").value;
+      const st = document.getElementById("statusFilter").value;
+
+      const filtered = STOCK_ITEMS.filter(item => {
+        const matchesSearch = item.name.toLowerCase().includes(search) || item.sub.toLowerCase().includes(search);
+        const matchesCat = cat === "All" || item.category === cat;
+        const matchesStatus = st === "All" || item.status.toLowerCase() === st.toLowerCase();
+        return matchesSearch && matchesCat && matchesStatus;
+      });
+
+      const tbody = document.getElementById("stockTableBody");
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#7a6555; padding:20px;">No matching stock items found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(item => `
+        <tr>
+          <td>
+            <strong>${item.name}</strong>
+            ${item.sub ? `<div style="font-size:11px; color:#7a6555;">${item.sub}</div>` : ""}
+          </td>
+          <td>${item.qty}${item.unit}</td>
+          <td>${item.category}</td>
+          <td><span class="status-pill ${getStatusClass(item.status)}">${item.status}</span></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderRecentOrders() {
+      const tbody = document.getElementById("ordersTableBody");
+
+      if (ordersCache.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#7a6555; padding:20px;">No customer orders placed yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = ordersCache.slice(0, 8).map(order => {
+        const itemSummary = (order.items || [])
+          .map(i => `${i.qty}x ${i.name}`)
+          .join(", ");
+        const loc = order.table ? `${order.mode || "Dine-in"} • ${order.table}` : (order.mode || "Take-out");
+
+        return `
+          <tr>
+            <td><strong>${order.orderNumber}</strong></td>
+            <td>${order.customer}</td>
+            <td>${loc}</td>
+            <td>${itemSummary}</td>
+            <td>${order.paymentMethod}</td>
+            <td><strong>₱${Number(order.total || 0).toFixed(2)}</strong></td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function loadDashboardFromApi() {
+      const savedDaily = JSON.parse(localStorage.getItem("drcafe_daily_records"));
+      let rawStock = Array.isArray(savedDaily) && savedDaily.length > 0 ? savedDaily : FALLBACK_STOCK;
+      let loadedFromServer = false;
+
+      if (window.DrCafeAPI) {
+        const [apiInventory, apiOrders, apiAllSales, apiTodaySales] = await Promise.all([
+          DrCafeAPI.fetchInventory(),
+          DrCafeAPI.fetchOrders(),
+          DrCafeAPI.fetchSales("all", "All"),
+          DrCafeAPI.fetchSales("today", "All")
+        ]);
+
+        if (Array.isArray(apiInventory) && apiInventory.length > 0) {
+          rawStock = apiInventory;
+          loadedFromServer = true;
+        }
+        if (Array.isArray(apiOrders)) {
+          ordersCache = apiOrders;
+          localStorage.setItem("drcafe_orders", JSON.stringify(apiOrders));
+          loadedFromServer = true;
+        }
+        if (apiAllSales && apiAllSales.summary) {
+          salesSummaryCache = apiAllSales.summary;
+          loadedFromServer = true;
+        }
+        if (apiTodaySales && apiTodaySales.summary) {
+          todaySalesSummaryCache = apiTodaySales.summary;
+        }
+      }
+
+      document.getElementById("syncSubtitle").textContent = loadedFromServer
+        ? "Live stock & sales synced with MongoDB"
+        : (Array.isArray(savedDaily) && savedDaily.length > 0
+            ? "Synced with saved Daily Stock Records"
+            : "Showing default daily stock items (save changes in Daily Stock Records to sync)");
+
+      STOCK_ITEMS = normalizeStockItems(rawStock);
+      populateCategoryFilter();
+      renderKPIs();
+      renderChartAndLegend();
+      renderTable();
+      renderRecentOrders();
+    }
+
+    loadDashboardFromApi();
+  </script>
+</body>
+</html>

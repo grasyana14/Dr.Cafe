@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="api.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #faf6f1;
+      color: #3b2214;
+      min-height: 100vh;
+    }
+
+    .pos-layout {
+      display: grid;
+      grid-template-columns: 1fr 390px;
+      align-items: start;
+      min-height: 100vh;
+      transition: grid-template-columns 0.22s ease;
+    }
+
+    .pos-layout.sidebar-collapsed {
+      grid-template-columns: 1fr 0px;
+    }
+
+    /* Left Menu Panel */
+    .menu-panel {
+      padding: 0 28px 32px;
+      min-width: 0;
+    }
+
+    /* Sticky Header (Logo, Title, Search, Cart, Switch Customer, Category Tabs) */
+    .sticky-menu-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 246, 241, 0.96);
+      backdrop-filter: blur(8px);
+      padding: 20px 0 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid #e6d8c8;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand-logo-slot {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px dashed #cfa980;
+      background: #faf4ec;
+      color: #8c6239;
+      font-size: 9px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .brand-logo-slot.has-logo {
+      border-style: solid;
+      border-color: #d8c3ab;
+      background: #ffffff;
+    }
+
+    .brand-logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .brand-logo {
+      font-family: 'Pacifico', cursive;
+      font-size: 28px;
+      color: #82491b;
+      line-height: 1.1;
+    }
+
+    .page-heading {
+      font-size: 22px;
+      font-weight: 800;
+      color: #24130a;
+      margin-left: 4px;
+    }
+
+    .controls-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .search-input {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid #d8c3ab;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      color: #3b2214;
+      width: 220px;
+      outline: none;
+    }
+
+    .search-input:focus {
+      border-color: #9c6633;
+      box-shadow: 0 0 0 3px rgba(156, 102, 51, 0.12);
+    }
+
+    .btn-cart-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: #3b2214;
+      color: #ffffff;
+      border: 1px solid #3b2214;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-cart-toggle:hover {
+      background: #9c6633;
+      border-color: #9c6633;
+    }
+
+    .cart-count-pill {
+      background: #cfa980;
+      color: #24130a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .btn-switch {
+      text-decoration: none;
+      background: #ffffff;
+      color: #3b2214;
+      border: 1px solid #d8c3ab;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      transition: background 0.2s ease;
+    }
+
+    .btn-switch:hover {
+      background: #f2e7da;
+    }
+
+    /* Category Pills */
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-btn {
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid #d8c3ab;
+      background: #ffffff;
+      color: #3b2214;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .cat-btn:hover {
+      background: #f2e7da;
+    }
+
+    .cat-btn.active {
+      background: #3b2214;
+      color: #ffffff;
+      border-color: #3b2214;
+    }
+
+    /* Menu Cards Grid */
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 16px;
+    }
+
+    .menu-card {
+      background: #ffffff;
+      border: 1px solid #e6d8c8;
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 14px rgba(59, 34, 20, 0.04);
+    }
+
+    .menu-card.out-of-stock {
+      opacity: 0.72;
+      background: #f8f3ed;
+      border-color: #e2d3c1;
+    }
+
+    .stock-pill-out {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #fee2e2;
+      color: #991b1b;
+      font-size: 10px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .card-body-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-text-col {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-photo-slot {
+      width: 78px;
+      height: 78px;
+      border-radius: 12px;
+      border: 1.5px dashed #cfa980;
+      background: #faf4ec;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      color: #8c6239;
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1.2;
+      padding: 4px;
+    }
+
+    .item-photo-slot.has-photo {
+      border-style: solid;
+      border-color: #e6d8c8;
+      padding: 0;
+    }
+
+    .item-photo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .item-cat {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #9c6633;
+    }
+
+    .item-name {
+      font-size: 15px;
+      font-weight: 800;
+      color: #24130a;
+      margin: 3px 0 5px;
+    }
+
+    .item-price {
+      font-size: 15px;
+      font-weight: 800;
+      color: #82491b;
+    }
+
+    .drink-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: 11px;
+    }
+
+    .drink-options label,
+    .note-label {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-weight: 700;
+      color: #5c4332;
+      font-size: 11px;
+    }
+
+    .drink-options select {
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid #d8c3ab;
+      background: #faf6f1;
+      font-family: inherit;
+      font-size: 11px;
+      color: #3b2214;
+    }
+
+    .note-input {
+      width: 100%;
+      padding: 6px 9px;
+      border-radius: 7px;
+      border: 1px solid #d8c3ab;
+      background: #faf6f1;
+      font-family: inherit;
+      font-size: 11px;
+      color: #3b2214;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .note-input:focus {
+      border-color: #9c6633;
+      background: #ffffff;
+    }
+
+    .btn-add {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid #754920;
+      background: #cfa980;
+      color: #24130a;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .btn-add:hover {
+      background: #9c6633;
+      color: #ffffff;
+    }
+
+    .btn-add:disabled {
+      background: #e5dcd2;
+      border-color: #cbbba9;
+      color: #7a6555;
+      cursor: not-allowed;
+    }
+
+    .btn-add:disabled:hover {
+      background: #e5dcd2;
+      color: #7a6555;
+    }
+
+    /* Collapsible Right Order & Payment Sidebar */
+    .order-sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 390px;
+      background: #ffffff;
+      border-left: 1px solid #e6d8c8;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      transition: width 0.22s ease, padding 0.22s ease, border-left-width 0.22s ease;
+    }
+
+    .pos-layout.sidebar-collapsed .order-sidebar {
+      width: 0;
+      padding: 0;
+      border-left-width: 0;
+      pointer-events: none;
+    }
+
+    .order-sidebar-inner {
+      min-width: 345px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .order-top {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .customer-banner {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #efe4d7;
+      gap: 10px;
+    }
+
+    .banner-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .banner-actions-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-collapse-cart {
+      width: 26px;
+      height: 24px;
+      border-radius: 7px;
+      border: 1px solid #d8c3ab;
+      background: #faf6f1;
+      color: #3b2214;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-collapse-cart:hover {
+      background: #f2e7da;
+    }
+
+    .badge-mode {
+      background: #f5e6d3;
+      color: #7a4419;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .btn-clear {
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid #e5b8b8;
+      background: #fff5f5;
+      color: #991b1b;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .btn-clear:hover {
+      background: #fee2e2;
+      border-color: #d48a8a;
+    }
+
+    .table-row-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: #faf6f1;
+      border: 1px solid #e6d8c8;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-top: 10px;
+    }
+
+    .table-row-box label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #4a2e19;
+    }
+
+    .table-select {
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid #d8c3ab;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: #3b2214;
+      outline: none;
+    }
+
+    .cart-list {
+      margin-top: 10px;
+      flex: 1;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .cart-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid #f5ede3;
+      gap: 10px;
+    }
+
+    .cart-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .cart-thumb {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      border: 1px dashed #cfa980;
+      background: #faf4ec;
+      flex-shrink: 0;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9px;
+      font-weight: 700;
+      color: #8c6239;
+    }
+
+    .cart-thumb.has-photo {
+      border-style: solid;
+      border-color: #e6d8c8;
+    }
+
+    .cart-thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .item-note-tag {
+      font-size: 11px;
+      color: #82491b;
+      font-style: italic;
+      margin-top: 2px;
+      word-break: break-word;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid #d8c3ab;
+      background: #faf6f1;
+      font-weight: 800;
+      cursor: pointer;
+      color: #3b2214;
+    }
+
+    .qty-btn:hover {
+      background: #ead9c5;
+    }
+
+    .summary-box {
+      border-top: 1px solid #e6d8c8;
+      padding-top: 12px;
+      background: #ffffff;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .summary-total {
+      display: flex;
+      justify-content: space-between;
+      font-size: 17px;
+      font-weight: 800;
+      color: #24130a;
+      margin: 8px 0 12px;
+    }
+
+    .payment-select {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid #d8c3ab;
+      background: #faf6f1;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: #3b2214;
+      margin-bottom: 10px;
+    }
+
+    .btn-place-order {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #6e441e;
+      background: #9c6633;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-place-order:hover {
+      background: #3b2214;
+    }
+
+    /* Receipt Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 19, 10, 0.52);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .receipt-card {
+      background: #ffffff;
+      border: 1px solid #e6d8c8;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 410px;
+      padding: 24px;
+      box-shadow: 0 22px 48px rgba(36, 19, 10, 0.24);
+    }
+
+    .receipt-items {
+      margin: 14px 0;
+      border-top: 1px dashed #d8c3ab;
+      border-bottom: 1px dashed #d8c3ab;
+      padding: 10px 0;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+
+    .receipt-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .btn-print {
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid #d8c3ab;
+      background: #faf6f1;
+      color: #3b2214;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-done {
+      flex: 1.4;
+      padding: 10px;
+      border-radius: 9px;
+      border: none;
+      background: #3b2214;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-done:hover {
+      background: #9c6633;
+    }
+
+    .btn-done:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 920px) {
+      .pos-layout,
+      .pos-layout.sidebar-collapsed {
+        grid-template-columns: 1fr;
+      }
+      .order-sidebar {
+        position: static;
+        height: auto;
+        width: 100%;
+        border-left: none;
+        border-top: 1px solid #e6d8c8;
+      }
+      .pos-layout.sidebar-collapsed .order-sidebar {
+        display: none;
+      }
+      .order-sidebar-inner {
+        min-width: 0;
+        height: auto;
+      }
+      .cart-list {
+        max-height: 280px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="pos-layout sidebar-collapsed" id="posLayout">
+    <!-- Left Menu Section -->
+    <main class="menu-panel">
+      <div class="sticky-menu-header">
+        <div class="top-bar">
+          <div class="brand-header">
+            <div class="brand-logo-slot" id="brandLogoSlot">Logo</div>
+            <span class="brand-logo">Dr. Cafe</span>
+            <h1 class="page-heading">Menu</h1>
+          </div>
+
+          <div class="controls-right">
+            <input
+              type="text"
+              id="searchInput"
+              class="search-input"
+              placeholder="Search menu here..."
+              oninput="renderMenu()"
+            />
+            <button type="button" class="btn-cart-toggle" id="cartToggleBtn" onclick="toggleCartSidebar()">
+              <span>Cart</span>
+              <span class="cart-count-pill" id="cartCountBadge">0</span>
+            </button>
+            <a href="CustomerLogin.html" class="btn-switch">Switch Customer</a>
+          </div>
+        </div>
+
+        <div class="category-tabs" id="categoryTabs">
+          <button class="cat-btn active" onclick="selectCategory('All', this)">All menu</button>
+          <button class="cat-btn" onclick="selectCategory('Coffee', this)">Coffee</button>
+          <button class="cat-btn" onclick="selectCategory('Non-Coffee', this)">Non-Coffee</button>
+          <button class="cat-btn" onclick="selectCategory('Food', this)">Food</button>
+          <button class="cat-btn" onclick="selectCategory('Snack', this)">Snack</button>
+          <button class="cat-btn" onclick="selectCategory('Pastries', this)">Pastries</button>
+        </div>
+      </div>
+
+      <div class="menu-grid" id="menuGrid"></div>
+    </main>
+
+    <!-- Collapsible Right Order & Payment Sidebar -->
+    <aside class="order-sidebar" id="orderSidebar">
+      <div class="order-sidebar-inner">
+        <div class="order-top">
+          <div class="customer-banner">
+            <div>
+              <p style="font-size: 11px; color: #7a6555; font-weight: 600;">Customer</p>
+              <strong id="customerNameDisplay" style="font-size: 16px; color: #24130a;">Dan</strong>
+              <p style="font-size: 12px; color: #7a6555; margin-top: 2px;">Order No. <strong id="orderNumDisplay">#00001</strong></p>
+            </div>
+            <div class="banner-right">
+              <div class="banner-actions-row">
+                <span class="badge-mode" id="diningBadge">Dine-in</span>
+                <button
+                  type="button"
+                  class="btn-collapse-cart"
+                  title="Collapse cart sidebar"
+                  onclick="toggleCartSidebar()"
+                >✕</button>
+              </div>
+              <button type="button" class="btn-clear" onclick="clearCart()">Clear</button>
+            </div>
+          </div>
+
+          <!-- Table No. Selector (only displayed when Dine-in and tables are available) -->
+          <div class="table-row-box" id="tableSelectorBox" style="display: none;">
+            <label for="tableNumberSelect">Table No.</label>
+            <select id="tableNumberSelect" class="table-select" onchange="updateTableSelection()"></select>
+          </div>
+
+          <div class="cart-list" id="cartList"></div>
+        </div>
+
+        <div class="summary-box">
+          <div class="summary-line">
+            <span>Subtotal</span>
+            <strong id="subtotalDisplay">₱0.00</strong>
+          </div>
+          <div class="summary-line" style="color: #7a6555;">
+            <span>Tax (2%)</span>
+            <span id="taxDisplay">₱0.00</span>
+          </div>
+          <div class="summary-total">
+            <span>Total Payment</span>
+            <span id="totalDisplay">₱0.00</span>
+          </div>
+
+          <label for="paymentMethod" style="display: block; font-size: 12px; font-weight: 700; margin-bottom: 6px;">
+            Payment Method
+          </label>
+          <select id="paymentMethod" class="payment-select">
+            <option value="Cash">Cash</option>
+            <option value="Card">Card</option>
+            <option value="QR Payment">QR Payment</option>
+          </select>
+
+          <button class="btn-place-order" onclick="placeOrder()">Place Order</button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Order Review & Confirmation Modal -->
+  <div class="modal-backdrop" id="receiptModal">
+    <div class="receipt-card">
+      <div style="text-align: center;">
+        <span class="brand-logo" style="font-size: 26px;">Dr. Café</span>
+        <h2 style="font-size: 17px; font-weight: 800; color: #24130a; margin-top: 2px;">Order Summary</h2>
+        <p id="receiptMeta" style="font-size: 12px; color: #7a6555; margin-top: 4px;"></p>
+      </div>
+
+      <div class="receipt-items" id="receiptItems"></div>
+
+      <div id="receiptTotals" style="font-size: 13px;"></div>
+
+      <div class="receipt-actions">
+        <button type="button" class="btn-print" onclick="cancelOrderModal()">Back</button>
+        <button type="button" class="btn-print" onclick="window.print()">Print</button>
+        <button type="button" class="btn-done" id="confirmOrderBtn" onclick="confirmAndReturnToLogin()">Confirm Order</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const BRAND_LOGO_SRC = "images/logo.jpg";
+    const brandLogoSlot = document.getElementById("brandLogoSlot");
+    if (BRAND_LOGO_SRC && BRAND_LOGO_SRC.trim() !== "") {
+      brandLogoSlot.classList.add("has-logo");
+      brandLogoSlot.innerHTML = `<img src="${BRAND_LOGO_SRC}" alt="Dr. Cafe Logo" onerror="this.parentElement.classList.remove('has-logo'); this.parentElement.textContent='Logo';" />`;
+    }
+
+    function toggleCartSidebar(forceOpen = null) {
+      const layout = document.getElementById("posLayout");
+      if (!layout) return;
+      if (forceOpen === true) {
+        layout.classList.remove("sidebar-collapsed");
+      } else if (forceOpen === false) {
+        layout.classList.add("sidebar-collapsed");
+      } else {
+        layout.classList.toggle("sidebar-collapsed");
+      }
+      localStorage.setItem("drcafe_menu_cart_collapsed", layout.classList.contains("sidebar-collapsed") ? "1" : "0");
+    }
+
+    // Always start hidden on landing load; open only when Cart is clicked
+    localStorage.setItem("drcafe_menu_cart_collapsed", "1");
+    document.getElementById("posLayout").classList.add("sidebar-collapsed");
+
+    const TAX_RATE = 0.02;
+
+    // Set to [] (empty array) when no dine-in tables are available
+    const AVAILABLE_TABLES = ["Table 1", "Table 2", "Table 3", "Table 4", "Table 5", "Table 6", "Table 7", "Table 8"];
+
+    const MENU_ITEMS = [
+      // Coffee (4)
+      { id: 1, name: "Cafe Latte", category: "Coffee", price: 100, isDrink: true, img: "images/cafe latte.jpeg" },
+      { id: 2, name: "Spanish Latte", category: "Coffee", price: 115, isDrink: true, img: "images/spanish latte.jpeg" },
+      { id: 3, name: "Dark Mocha", category: "Coffee", price: 100, isDrink: true, img: "images/dark mocha.jpeg" },
+      { id: 4, name: "Americano", category: "Coffee", price: 100, isDrink: true, img: "images/americano.jpeg" },
+
+      // Non-Coffee (4)
+      { id: 5, name: "Matcha Latte", category: "Non-Coffee", price: 125, isDrink: true, img: "images/matcha latte.jpeg" },
+      { id: 6, name: "Strawberry Milk", category: "Non-Coffee", price: 115, isDrink: true, img: "images/strawberry milk.jpeg" },
+      { id: 7, name: "Iced Belgian Chocolate", category: "Non-Coffee", price: 125, isDrink: true, img: "images/belgian chocolate.jpeg" },
+      { id: 8, name: "Brown Sugar Milk", category: "Non-Coffee", price: 120, isDrink: true, img: "images/brown sugar milk .jpeg" },
+
+      // Food (4)
+      { id: 9, name: "Clubhouse Sandwich", category: "Food", price: 155, isDrink: false, img: "images/clubhouse sandwich.jpeg" },
+      { id: 10, name: "Chicken Alfredo Sandwich", category: "Food", price: 165, isDrink: false, img: "images/chicken alfredo sandwich.jpeg" },
+      { id: 11, name: "Crispy Chicken Katsu Rice Bowl", category: "Food", price: 175, isDrink: false, img: "images/crispy chicken katsu rice bowl.jpeg" },
+      { id: 12, name: "Spam & Egg Rice Bowl", category: "Food", price: 145, isDrink: false, img: "images/spam & egg rice bowl.jpeg" },
+
+      // Snack (4)
+      { id: 13, name: "Cheesy Fries", category: "Snack", price: 95, isDrink: false, img: "images/cheesy fries.jpeg" },
+      { id: 14, name: "Nachos Supreme", category: "Snack", price: 135, isDrink: false, img: "images/nachos supreme.jpeg" },
+      { id: 15, name: "Onion Rings", category: "Snack", price: 95, isDrink: false, img: "images/onion rings.jpeg" },
+      { id: 16, name: "Mozzarella Sticks", category: "Snack", price: 125, isDrink: false, img: "images/mozzarella sticks.jpeg" },
+
+      // Pastries (4)
+      { id: 17, name: "Butter Croissant", category: "Pastries", price: 85, isDrink: false, img: "images/butter croissant.jpeg" },
+      { id: 18, name: "Chocolate Muffin", category: "Pastries", price: 80, isDrink: false, img: "images/chocolate muffins.jpeg" },
+      { id: 19, name: "Cinnamon Roll", category: "Pastries", price: 90, isDrink: false, img: "images/cinnamon rolls.jpeg" },
+      { id: 20, name: "Fudge Brownie", category: "Pastries", price: 80, isDrink: false, img: "images/fudge brownies.jpeg" }
+    ];
+
+    // Stock deduction per 1 unit of menu item (matched by item name in drcafe_daily_records)
+    const ITEM_RECIPES = {
+      // Coffee
+      "Cafe Latte": [{ itemName: "Coffee Beans", amount: 0.02 }, { itemName: "Milk", amount: 0.2 }, { itemName: "Cups", amount: 1 }],
+      "Spanish Latte": [{ itemName: "Coffee Beans", amount: 0.02 }, { itemName: "Milk", amount: 0.25 }, { itemName: "Cups", amount: 1 }],
+      "Dark Mocha": [{ itemName: "Coffee Beans", amount: 0.02 }, { itemName: "Milk", amount: 0.2 }, { itemName: "Chocolate Syrup", amount: 0.03 }, { itemName: "Cups", amount: 1 }],
+      "Americano": [{ itemName: "Coffee Beans", amount: 0.02 }, { itemName: "Cups", amount: 1 }],
+
+      // Non-Coffee
+      "Matcha Latte": [{ itemName: "Milk", amount: 0.25 }, { itemName: "Cups", amount: 1 }],
+      "Strawberry Milk": [{ itemName: "Milk", amount: 0.25 }, { itemName: "Cups", amount: 1 }],
+      "Iced Belgian Chocolate": [{ itemName: "Milk", amount: 0.25 }, { itemName: "Chocolate Syrup", amount: 0.04 }, { itemName: "Cups", amount: 1 }],
+      "Brown Sugar Milk": [{ itemName: "Milk", amount: 0.25 }, { itemName: "Sugar", amount: 0.03 }, { itemName: "Cups", amount: 1 }],
+
+      // Food
+      "Clubhouse Sandwich": [{ itemName: "Eggs", amount: 1 }, { itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 2 }],
+      "Chicken Alfredo Sandwich": [{ itemName: "Milk", amount: 0.1 }, { itemName: "Flour", amount: 0.05 }, { itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 2 }],
+      "Crispy Chicken Katsu Rice Bowl": [{ itemName: "Flour", amount: 0.06 }, { itemName: "Eggs", amount: 1 }, { itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 2 }],
+      "Spam & Egg Rice Bowl": [{ itemName: "Eggs", amount: 1 }, { itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 2 }],
+
+      // Snack
+      "Cheesy Fries": [{ itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 2 }],
+      "Nachos Supreme": [{ itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 2 }],
+      "Onion Rings": [{ itemName: "Flour", amount: 0.06 }, { itemName: "Eggs", amount: 1 }, { itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 2 }],
+      "Mozzarella Sticks": [{ itemName: "Flour", amount: 0.05 }, { itemName: "Eggs", amount: 1 }, { itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 2 }],
+
+      // Pastries
+      "Butter Croissant": [{ itemName: "Flour", amount: 0.08 }, { itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 1 }],
+      "Chocolate Muffin": [{ itemName: "Flour", amount: 0.08 }, { itemName: "Eggs", amount: 1 }, { itemName: "Chocolate Syrup", amount: 0.02 }, { itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 1 }],
+      "Cinnamon Roll": [{ itemName: "Flour", amount: 0.09 }, { itemName: "Sugar", amount: 0.03 }, { itemName: "Milk", amount: 0.05 }, { itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 1 }],
+      "Fudge Brownie": [{ itemName: "Flour", amount: 0.05 }, { itemName: "Sugar", amount: 0.03 }, { itemName: "Chocolate Syrup", amount: 0.03 }, { itemName: "Eggs", amount: 1 }, { itemName: "Pastry Boxes", amount: 1 }, { itemName: "Napkins", amount: 1 }]
+    };
+
+    const DEFAULT_DAILY_RECORDS = [
+      { id: 1, name: "Coffee Beans", sub: "Medium Roast", category: "Beans", qty: 14.5, draftQty: 14.5, unit: "kg", min: 10 },
+      { id: 2, name: "Milk", sub: "Whole", category: "Dairy", qty: 28, draftQty: 28, unit: "L", min: 30 },
+      { id: 3, name: "Sugar", sub: "White", category: "Supplies", qty: 9.2, draftQty: 9.2, unit: "kg", min: 5 },
+      { id: 4, name: "Chocolate Syrup", sub: "Dark", category: "Supplies", qty: 1.8, draftQty: 1.8, unit: "L", min: 3 },
+      { id: 5, name: "Flour", sub: "All-Purpose", category: "Supplies", qty: 4, draftQty: 4, unit: "kg", min: 5 },
+      { id: 6, name: "Eggs", sub: "Large", category: "Dairy", qty: 0, draftQty: 0, unit: "Units", min: 12 },
+      { id: 7, name: "Napkins", sub: "Dispenser", category: "Supplies", qty: 2500, draftQty: 2500, unit: "Units", min: 500 },
+      { id: 8, name: "Cups", sub: "12oz", category: "Supplies", qty: 5000, draftQty: 5000, unit: "Units", min: 1000 },
+      { id: 9, name: "Pastry Boxes", sub: "Standard", category: "Supplies", qty: 15, draftQty: 15, unit: "Units", min: 10 }
+    ];
+
+    let liveInventory = JSON.parse(localStorage.getItem("drcafe_daily_records")) || structuredClone(DEFAULT_DAILY_RECORDS);
+
+    async function loadLiveInventory() {
+      if (window.DrCafeAPI) {
+        const apiItems = await DrCafeAPI.fetchInventory();
+        if (Array.isArray(apiItems) && apiItems.length > 0) {
+          liveInventory = apiItems.map(item => ({
+            ...item,
+            qty: Number(item.qty) || 0
+          }));
+          localStorage.setItem("drcafe_daily_records", JSON.stringify(liveInventory));
+          renderMenu();
+        }
+      }
+    }
+
+    function getRemainingStockMap() {
+      const remaining = new Map();
+      liveInventory.forEach(r => {
+        remaining.set(r.name.toLowerCase(), Number(r.qty) || 0);
+      });
+
+      cart.forEach(cartItem => {
+        const recipe = ITEM_RECIPES[cartItem.name] || [];
+        recipe.forEach(req => {
+          const key = req.itemName.toLowerCase();
+          if (remaining.has(key)) {
+            const nextVal = Math.max(0, Number((remaining.get(key) - req.amount * cartItem.qty).toFixed(3)));
+            remaining.set(key, nextVal);
+          }
+        });
+      });
+
+      return remaining;
+    }
+
+    function isMenuItemAvailable(menuItemName, remainingMap = getRemainingStockMap()) {
+      const recipe = ITEM_RECIPES[menuItemName] || [];
+      for (const req of recipe) {
+        const key = req.itemName.toLowerCase();
+        if (!remainingMap.has(key)) continue;
+        if (remainingMap.get(key) < req.amount) {
+          return false;
+        }
+      }
+      return true;
+    }
+
+    function deductStockForOrder(orderItems) {
+      const existing = JSON.parse(localStorage.getItem("drcafe_daily_records"));
+      const records = Array.isArray(existing) && existing.length > 0
+        ? existing
+        : structuredClone(DEFAULT_DAILY_RECORDS);
+
+      orderItems.forEach(orderItem => {
+        const recipe = ITEM_RECIPES[orderItem.name] || [];
+        recipe.forEach(req => {
+          const record = records.find(r => r.name.toLowerCase() === req.itemName.toLowerCase());
+          if (!record) return;
+
+          const totalDeduct = req.amount * Number(orderItem.qty || 1);
+          const beforeQty = Number(record.qty) || 0;
+          const afterQty = Math.max(0, Number((beforeQty - totalDeduct).toFixed(3)));
+
+          record.qty = afterQty;
+          record.draftQty = afterQty;
+        });
+      });
+
+      localStorage.setItem("drcafe_daily_records", JSON.stringify(records));
+    }
+
+    const savedCustomer = JSON.parse(localStorage.getItem("drcafe_customer")) || {
+      name: "Dan",
+      diningOption: "Dine-in",
+      table: "Table 8"
+    };
+
+    const diningOption = savedCustomer.diningOption || (savedCustomer.table === "Take-out" ? "Take-out" : "Dine-in");
+    document.getElementById("customerNameDisplay").textContent = savedCustomer.name || "Guest";
+    document.getElementById("diningBadge").textContent = diningOption;
+
+    const tableBox = document.getElementById("tableSelectorBox");
+    const tableSelect = document.getElementById("tableNumberSelect");
+    let hasAvailableTables = false;
+
+    function getOccupiedTables(ordersList) {
+      return new Set(
+        (ordersList || [])
+          .filter(o => (o.status || "Pending") !== "Served" && o.table)
+          .map(o => String(o.table).trim())
+      );
+    }
+
+    async function refreshAvailableTables() {
+      if (diningOption !== "Dine-in" || !Array.isArray(AVAILABLE_TABLES) || AVAILABLE_TABLES.length === 0) {
+        hasAvailableTables = false;
+        if (diningOption === "Take-out") {
+          savedCustomer.table = null;
+          localStorage.setItem("drcafe_customer", JSON.stringify(savedCustomer));
+        }
+        tableBox.style.display = "none";
+        return;
+      }
+
+      let ordersList = JSON.parse(localStorage.getItem("drcafe_orders") || "[]");
+      if (window.DrCafeAPI) {
+        const apiOrders = await DrCafeAPI.fetchOrders();
+        if (Array.isArray(apiOrders)) {
+          ordersList = apiOrders;
+          localStorage.setItem("drcafe_orders", JSON.stringify(apiOrders));
+        }
+      }
+
+      const occupied = getOccupiedTables(ordersList);
+      const freeTables = AVAILABLE_TABLES.filter(t => !occupied.has(t));
+
+      if (freeTables.length === 0) {
+        hasAvailableTables = false;
+        savedCustomer.table = null;
+        localStorage.setItem("drcafe_customer", JSON.stringify(savedCustomer));
+        tableBox.style.display = "none";
+        return;
+      }
+
+      hasAvailableTables = true;
+      tableSelect.innerHTML = freeTables.map(t => `<option value="${t}">${t}</option>`).join("");
+
+      if (savedCustomer.table && freeTables.includes(savedCustomer.table)) {
+        tableSelect.value = savedCustomer.table;
+      } else {
+        tableSelect.value = freeTables[0];
+        savedCustomer.table = freeTables[0];
+        localStorage.setItem("drcafe_customer", JSON.stringify(savedCustomer));
+      }
+
+      tableBox.style.display = "flex";
+    }
+
+    function updateTableSelection() {
+      if (!hasAvailableTables) return;
+      savedCustomer.table = tableSelect.value;
+      localStorage.setItem("drcafe_customer", JSON.stringify(savedCustomer));
+    }
+
+    function getOrderLocationLabel() {
+      if (diningOption === "Take-out") return "Take-out";
+      if (hasAvailableTables) return `${diningOption} • ${tableSelect.value}`;
+      return diningOption;
+    }
+
+    // Total payment equals sum of items; 2% tax is deducted to determine subtotal
+    function computeOrderTotals(itemsTotal) {
+      const total = Number(itemsTotal) || 0;
+      const tax = total * TAX_RATE;
+      const subtotal = total - tax;
+      return { subtotal, tax, total };
+    }
+
+    let orderCounter = parseInt(localStorage.getItem("drcafe_order_num") || "1", 10);
+    function updateOrderNumberDisplay() {
+      document.getElementById("orderNumDisplay").textContent = `#${String(orderCounter).padStart(5, "0")}`;
+    }
+    updateOrderNumberDisplay();
+
+    if (window.DrCafeAPI) {
+      DrCafeAPI.fetchNextOrderNumber().then(nextNum => {
+        if (typeof nextNum === "number" && !Number.isNaN(nextNum)) {
+          orderCounter = nextNum;
+          updateOrderNumberDisplay();
+        }
+      });
+    }
+
+    let activeCategory = "All";
+    let cart = [];
+    let pendingOrder = null;
+    let isConfirming = false;
+
+    function renderPhotoSlot(imgSrc, altText, className) {
+      if (imgSrc && imgSrc.trim() !== "") {
+        return `
+          <div class="${className} has-photo">
+            <img src="${imgSrc}" alt="${altText}" onerror="this.parentElement.classList.remove('has-photo'); this.parentElement.innerHTML='<span>Add<br/>Photo</span>';" />
+          </div>
+        `;
+      }
+      return `
+        <div class="${className}">
+          <span>Add<br/>Photo</span>
+        </div>
+      `;
+    }
+
+    function selectCategory(category, btnElement) {
+      activeCategory = category;
+      document.querySelectorAll(".cat-btn").forEach(btn => btn.classList.remove("active"));
+      btnElement.classList.add("active");
+      renderMenu();
+    }
+
+    function renderMenu() {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const remainingMap = getRemainingStockMap();
+
+      const filtered = MENU_ITEMS.filter(item => {
+        const matchesCat = activeCategory === "All" || item.category === activeCategory;
+        const matchesSearch = item.name.toLowerCase().includes(query) || item.category.toLowerCase().includes(query);
+        return matchesCat && matchesSearch;
+      });
+
+      document.getElementById("menuGrid").innerHTML = filtered.map(item => {
+        const available = isMenuItemAvailable(item.name, remainingMap);
+
+        return `
+        <article class="menu-card ${available ? "" : "out-of-stock"}">
+          <div>
+            <div class="card-body-row">
+              <div class="card-text-col">
+                <span class="item-cat">${item.category}</span>
+                <h2 class="item-name">${item.name}</h2>
+                <p class="item-price">₱${item.price.toFixed(2)}</p>
+                ${available ? "" : `<span class="stock-pill-out">Out of Stock</span>`}
+              </div>
+              ${renderPhotoSlot(item.img, item.name, "item-photo-slot")}
+            </div>
+
+            ${item.isDrink ? `
+              <div class="drink-options">
+                <label>
+                  Sugar Level
+                  <select id="sugar-${item.id}" ${available ? "" : "disabled"}>
+                    <option value="0% (No Sugar)">0% (No Sugar)</option>
+                    <option value="25%">25%</option>
+                    <option value="Less" selected>Less</option>
+                    <option value="50%">50%</option>
+                    <option value="Normal">Normal</option>
+                    <option value="75%">75%</option>
+                    <option value="Extra">Extra</option>
+                  </select>
+                </label>
+                <label>
+                  Ice Level
+                  <select id="ice-${item.id}" ${available ? "" : "disabled"}>
+                    <option value="No Ice">No Ice</option>
+                    <option value="Less" selected>Less</option>
+                    <option value="Normal">Normal</option>
+                    <option value="Extra Ice">Extra Ice</option>
+                    <option value="Hot (No Ice)">Hot (No Ice)</option>
+                  </select>
+                </label>
+              </div>
+            ` : ""}
+
+            <label class="note-label">
+              Special Note (Optional)
+              <input
+                type="text"
+                id="note-${item.id}"
+                class="note-input"
+                placeholder="e.g. Less sweet, extra drizzle..."
+                ${available ? "" : "disabled"}
+              />
+            </label>
+          </div>
+          <button
+            class="btn-add"
+            onclick="addToCart(${item.id}, ${item.isDrink})"
+            ${available ? "" : "disabled"}
+          >${available ? "+ Add to Cart" : "Out of Stock"}</button>
+        </article>
+      `;
+      }).join("");
+    }
+
+    function addToCart(id, isDrink) {
+      const item = MENU_ITEMS.find(m => m.id === id);
+      if (!item || !isMenuItemAvailable(item.name)) {
+        alert(`${item ? item.name : "This item"} is currently out of stock.`);
+        renderMenu();
+        return;
+      }
+
+      const sugar = isDrink ? document.getElementById(`sugar-${id}`).value : "N/A";
+      const ice = isDrink ? document.getElementById(`ice-${id}`).value : "N/A";
+      const noteInput = document.getElementById(`note-${id}`);
+      const note = noteInput ? noteInput.value.trim() : "";
+      const key = `${id}-${sugar}-${ice}-${note.toLowerCase()}`;
+
+      const existing = cart.find(c => c.key === key);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        cart.push({
+          key,
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          qty: 1,
+          sugar,
+          ice,
+          note,
+          img: item.img || ""
+        });
+      }
+
+      if (noteInput) noteInput.value = "";
+      renderCart();
+      renderMenu();
+    }
+
+    function changeQty(key, delta) {
+      const index = cart.findIndex(c => c.key === key);
+      if (index === -1) return;
+
+      if (delta > 0 && !isMenuItemAvailable(cart[index].name)) {
+        alert(`No more stock available for ${cart[index].name}.`);
+        return;
+      }
+
+      cart[index].qty += delta;
+      if (cart[index].qty <= 0) {
+        cart.splice(index, 1);
+      }
+      renderCart();
+      renderMenu();
+    }
+
+    function clearCart() {
+      cart = [];
+      renderCart();
+      renderMenu();
+    }
+
+    function renderCart() {
+      const cartList = document.getElementById("cartList");
+      const totalQty = cart.reduce((sum, item) => sum + item.qty, 0);
+      const badge = document.getElementById("cartCountBadge");
+      if (badge) badge.textContent = totalQty;
+
+      if (cart.length === 0) {
+        cartList.innerHTML = `<p style="text-align: center; color: #7a6555; font-size: 13px; padding: 28px 0;">No items in cart yet.</p>`;
+      } else {
+        cartList.innerHTML = cart.map(item => `
+          <div class="cart-row">
+            <div class="cart-left">
+              ${renderPhotoSlot(item.img, item.name, "cart-thumb")}
+              <div>
+                <strong style="font-size: 13px; color: #24130a;">${item.name}</strong>
+                ${item.sugar !== "N/A" ? `<p style="font-size: 11px; color: #7a6555;">Sugar: ${item.sugar} • Ice: ${item.ice}</p>` : ""}
+                ${item.note ? `<p class="item-note-tag">Note: "${item.note}"</p>` : ""}
+                <span style="font-size: 12px; font-weight: 700; color: #82491b;">₱${(item.price * item.qty).toFixed(2)}</span>
+              </div>
+            </div>
+            <div class="qty-controls">
+              <button class="qty-btn" onclick="changeQty('${item.key}', -1)">-</button>
+              <span style="font-size: 13px; font-weight: 800; min-width: 16px; text-align: center;">${item.qty}</span>
+              <button class="qty-btn" onclick="changeQty('${item.key}', 1)">+</button>
+            </div>
+          </div>
+        `).join("");
+      }
+
+      const itemsTotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const { subtotal, tax, total } = computeOrderTotals(itemsTotal);
+
+      document.getElementById("subtotalDisplay").textContent = `₱${subtotal.toFixed(2)}`;
+      document.getElementById("taxDisplay").textContent = `₱${tax.toFixed(2)}`;
+      document.getElementById("totalDisplay").textContent = `₱${total.toFixed(2)}`;
+    }
+
+    function placeOrder() {
+      if (cart.length === 0) {
+        alert("Please add at least one item before placing an order.");
+        return;
+      }
+
+      const paymentMethod = document.getElementById("paymentMethod").value;
+      const orderCode = `#${String(orderCounter).padStart(5, "0")}`;
+      const itemsTotal = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+      const { subtotal, tax, total } = computeOrderTotals(itemsTotal);
+      const locationLabel = getOrderLocationLabel();
+      const snapshotItems = cart.map(item => ({ ...item }));
+
+      pendingOrder = {
+        orderRecord: {
+          orderNumber: orderCode,
+          customer: savedCustomer.name || "Guest",
+          mode: diningOption,
+          table: hasAvailableTables ? tableSelect.value : null,
+          paymentMethod,
+          status: "Pending",
+          items: snapshotItems,
+          subtotal,
+          tax,
+          total,
+          createdAt: new Date().toISOString()
+        },
+        items: snapshotItems
+      };
+
+      document.getElementById("receiptMeta").textContent =
+        `${orderCode} • ${savedCustomer.name || "Guest"} (${locationLabel}) • ${paymentMethod}`;
+
+      document.getElementById("receiptItems").innerHTML = snapshotItems.map(item => `
+        <div class="receipt-row">
+          <div>
+            <strong>${item.qty}x ${item.name}</strong>
+            ${item.sugar !== "N/A" ? `<div style="color:#7a6555; font-size:11px;">${item.sugar} Sugar, ${item.ice}</div>` : ""}
+            ${item.note ? `<div style="color:#82491b; font-size:11px; font-style:italic;">Note: ${item.note}</div>` : ""}
+          </div>
+          <strong>₱${(item.price * item.qty).toFixed(2)}</strong>
+        </div>
+      `).join("");
+
+      document.getElementById("receiptTotals").innerHTML = `
+        <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Subtotal</span><span>₱${subtotal.toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between; color:#7a6555; margin-bottom:6px;"><span>Tax (2%)</span><span>₱${tax.toFixed(2)}</span></div>
+        <div style="display:flex; justify-content:space-between; font-size:16px; font-weight:800; color:#24130a;"><span>Total Payment</span><span>₱${total.toFixed(2)}</span></div>
+      `;
+
+      document.getElementById("receiptModal").classList.add("open");
+    }
+
+    function cancelOrderModal() {
+      if (isConfirming) return;
+      pendingOrder = null;
+      document.getElementById("receiptModal").classList.remove("open");
+    }
+
+    async function confirmAndReturnToLogin() {
+      if (!pendingOrder || isConfirming) return;
+      isConfirming = true;
+
+      const confirmBtn = document.getElementById("confirmOrderBtn");
+      confirmBtn.disabled = true;
+      confirmBtn.textContent = "Confirming...";
+
+      let savedViaApi = false;
+      if (window.DrCafeAPI) {
+        const apiResult = await DrCafeAPI.createOrder(pendingOrder.orderRecord);
+        if (apiResult && apiResult.order) {
+          savedViaApi = true;
+          if (typeof apiResult.nextOrderNumber === "number") {
+            orderCounter = apiResult.nextOrderNumber;
+          } else {
+            orderCounter += 1;
+          }
+          await DrCafeAPI.fetchInventory();
+        }
+      }
+
+      if (!savedViaApi) {
+        deductStockForOrder(pendingOrder.items);
+        const existingOrders = JSON.parse(localStorage.getItem("drcafe_orders") || "[]");
+        existingOrders.unshift(pendingOrder.orderRecord);
+        localStorage.setItem("drcafe_orders", JSON.stringify(existingOrders));
+        orderCounter += 1;
+        localStorage.setItem("drcafe_order_num", String(orderCounter));
+      }
+
+      updateOrderNumberDisplay();
+      cart = [];
+      pendingOrder = null;
+      isConfirming = false;
+      confirmBtn.disabled = false;
+      confirmBtn.textContent = "Confirm Order";
+      renderCart();
+
+      document.getElementById("receiptModal").classList.remove("open");
+      localStorage.removeItem("drcafe_customer");
+      window.location.href = "CustomerLogin.html";
+    }
+
+    refreshAvailableTables();
+    loadLiveInventory();
+    renderMenu();
+    renderCart();
+  </script>
+</body>
+</html>

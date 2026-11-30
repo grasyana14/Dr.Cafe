@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #f3e6d6 0%, #faf6f1 50%, #efe2d1 100%);
+      color: #3b2214;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      position: relative;
+    }
+
+    /* Top-Left Back to Customer Button */
+    .back-customer-btn {
+      position: fixed;
+      top: 20px;
+      left: 24px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      background: #ffffff;
+      border: 1px solid #e6d8c8;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #3b2214;
+      box-shadow: 0 4px 12px rgba(59, 34, 20, 0.06);
+      transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+      z-index: 20;
+    }
+
+    .back-customer-btn:hover {
+      background: #3b2214;
+      color: #ffffff;
+      border-color: #3b2214;
+    }
+
+    /* Centered Single Login/Signup Card */
+    .login-card {
+      width: 100%;
+      max-width: 410px;
+      background: #ffffff;
+      border: 1px solid #eadccf;
+      border-radius: 22px;
+      padding: 34px 34px 30px;
+      box-shadow: 0 18px 42px rgba(59, 34, 20, 0.08);
+    }
+
+    .brand-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .logo-circle {
+      width: 66px;
+      height: 66px;
+      border-radius: 50%;
+      border: 1.5px solid #dec7ae;
+      background: #ffffff;
+      overflow: hidden;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .logo-circle img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 32px;
+      color: #6b3b18;
+      line-height: 1.15;
+    }
+
+    .login-heading {
+      font-size: 17px;
+      font-weight: 800;
+      color: #24130a;
+      margin-top: 4px;
+    }
+
+    /* Sign In / Sign Up Tab Bar */
+    .auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #f5ede3;
+      border-radius: 10px;
+      padding: 4px;
+      margin-bottom: 18px;
+    }
+
+    .auth-tab {
+      border: none;
+      background: transparent;
+      padding: 8px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #6b5342;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .auth-tab.active {
+      background: #ffffff;
+      color: #24130a;
+      box-shadow: 0 2px 6px rgba(59, 34, 20, 0.08);
+    }
+
+    .status-msg {
+      display: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+    }
+
+    .status-msg.error {
+      display: block;
+      background: #fee2e2;
+      border: 1px solid #fca5a5;
+      color: #991b1b;
+    }
+
+    .status-msg.success {
+      display: block;
+      background: #dcfce7;
+      border: 1px solid #86efac;
+      color: #166534;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #3b2214;
+      margin-bottom: 5px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      height: 42px;
+      padding: 0 13px;
+      border-radius: 10px;
+      border: 1px solid #dcc8b2;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      color: #24130a;
+      outline: none;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .form-input::placeholder {
+      color: #9c8675;
+      font-weight: 400;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: #9c6633;
+      box-shadow: 0 0 0 3px rgba(156, 102, 51, 0.14);
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: #7a6555;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .toggle-pass:hover {
+      color: #3b2214;
+    }
+
+    .btn-signin {
+      width: 100%;
+      height: 44px;
+      margin-top: 4px;
+      border: none;
+      border-radius: 10px;
+      background: #3b2214;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .btn-signin:hover {
+      background: #9c6633;
+    }
+
+    .quick-fill-wrap {
+      margin-top: 15px;
+      text-align: center;
+    }
+
+    .quick-fill-link {
+      background: none;
+      border: none;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #5c4332;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    .quick-fill-link:hover {
+      color: #24130a;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      .back-customer-btn {
+        position: static;
+        align-self: flex-start;
+        margin-bottom: 16px;
+      }
+
+      .login-card {
+        padding: 28px 20px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <a href="CustomerLogin.html" class="back-customer-btn">&larr; Back to Customer</a>
+
+  <main class="login-card">
+    <div class="brand-header">
+      <div class="logo-circle">
+        <img src="images/logo.jpg" alt="Dr. Cafe Logo" />
+      </div>
+      <h1 class="brand-title">Dr. Café</h1>
+      <div class="login-heading" id="cardHeading">Admin &amp; Staff Login</div>
+    </div>
+
+    <div class="auth-tabs">
+      <button type="button" class="auth-tab active" id="tabLogin" onclick="switchAuthTab('login')">Sign In</button>
+      <button type="button" class="auth-tab" id="tabSignup" onclick="switchAuthTab('signup')">Sign Up</button>
+    </div>
+
+    <div class="status-msg" id="statusMsg"></div>
+
+    <!-- SIGN IN FORM -->
+    <form id="loginForm" onsubmit="handleAdminLogin(event)">
+      <div class="form-group">
+        <label class="form-label" for="staffIdInput">Email or Staff ID</label>
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="staffIdInput"
+            class="form-input"
+            placeholder="e.g. grace.g@drcafe.ph"
+            autocomplete="username"
+            required
+          />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="passwordInput">Password</label>
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="passwordInput"
+            class="form-input"
+            placeholder="Enter password"
+            autocomplete="current-password"
+            style="padding-right: 54px;"
+            required
+          />
+          <button type="button" class="toggle-pass" onclick="togglePassword('passwordInput', this)">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-signin" id="loginSubmitBtn">Sign In</button>
+
+      <div class="quick-fill-wrap">
+        <button type="button" class="quick-fill-link" onclick="quickFillManager()">
+          Quick Fill: Manager Grace G.
+        </button>
+      </div>
+    </form>
+
+    <!-- SIGN UP FORM -->
+    <form id="signupForm" class="hidden" onsubmit="handleAdminSignup(event)">
+      <div class="form-group">
+        <label class="form-label" for="signupName">Full Name</label>
+        <input
+          type="text"
+          id="signupName"
+          class="form-input"
+          placeholder="e.g. Grace Garcia"
+          required
+        />
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="signupStaffId">Staff ID</label>
+          <input
+            type="text"
+            id="signupStaffId"
+            class="form-input"
+            placeholder="e.g. STAFF-002"
+          />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="signupRole">Role</label>
+          <select id="signupRole" class="form-select">
+            <option value="Manager">Manager</option>
+            <option value="Barista">Barista</option>
+            <option value="Cashier">Cashier</option>
+            <option value="Staff">Staff</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="signupEmail">Email</label>
+        <input
+          type="email"
+          id="signupEmail"
+          class="form-input"
+          placeholder="e.g. name@drcafe.ph"
+          autocomplete="email"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="signupPassword">Password</label>
+        <div class="input-wrap">
+          <input
+            type="password"
+            id="signupPassword"
+            class="form-input"
+            placeholder="Create password"
+            autocomplete="new-password"
+            style="padding-right: 54px;"
+            minlength="4"
+            required
+          />
+          <button type="button" class="toggle-pass" onclick="togglePassword('signupPassword', this)">Show</button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-signin" id="signupSubmitBtn">Create Admin Account</button>
+    </form>
+  </main>
+
+  <script>
+    if (localStorage.getItem("drcafe_admin")) {
+      window.location.href = "AdminDashboard.html";
+    }
+
+    function showStatus(text, type = "error") {
+      const box = document.getElementById("statusMsg");
+      box.textContent = text;
+      box.className = `status-msg ${type}`;
+    }
+
+    function clearStatus() {
+      const box = document.getElementById("statusMsg");
+      box.textContent = "";
+      box.className = "status-msg";
+    }
+
+    function switchAuthTab(tab) {
+      clearStatus();
+      const isLogin = tab === "login";
+      document.getElementById("tabLogin").classList.toggle("active", isLogin);
+      document.getElementById("tabSignup").classList.toggle("active", !isLogin);
+      document.getElementById("loginForm").classList.toggle("hidden", !isLogin);
+      document.getElementById("signupForm").classList.toggle("hidden", isLogin);
+      document.getElementById("cardHeading").textContent = isLogin
+        ? "Admin & Staff Login"
+        : "Create Admin Account";
+    }
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      const isHidden = input.type === "password";
+      input.type = isHidden ? "text" : "password";
+      btn.textContent = isHidden ? "Hide" : "Show";
+    }
+
+    function quickFillManager() {
+      document.getElementById("staffIdInput").value = "grace.j@drcafe.ph";
+      document.getElementById("passwordInput").value = "drcafe123";
+      clearStatus();
+    }
+
+    async function handleAdminLogin(event) {
+      event.preventDefault();
+      clearStatus();
+
+      const identifier = document.getElementById("staffIdInput").value.trim();
+      const password = document.getElementById("passwordInput").value.trim();
+      const btn = document.getElementById("loginSubmitBtn");
+
+      if (!identifier || !password) {
+        showStatus("Please enter your Email/Staff ID and password.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Signing in...";
+
+      try {
+        const res = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ identifier, password })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          showStatus(data.message || "Invalid credentials.", "error");
+          btn.disabled = false;
+          btn.textContent = "Sign In";
+          return;
+        }
+
+        localStorage.setItem(
+          "drcafe_admin",
+          JSON.stringify({
+            id: data.id,
+            name: data.name,
+            staffId: data.staffId,
+            email: data.email,
+            role: data.role,
+            loggedInAt: new Date().toISOString()
+          })
+        );
+
+        window.location.href = "AdminDashboard.html";
+      } catch (err) {
+        const displayName = identifier.toLowerCase().includes("grace")
+          ? "Grace G."
+          : identifier.split("@")[0];
+        localStorage.setItem(
+          "drcafe_admin",
+          JSON.stringify({ name: displayName, email: identifier, role: "Manager" })
+        );
+        window.location.href = "AdminDashboard.html";
+      }
+    }
+
+    async function handleAdminSignup(event) {
+      event.preventDefault();
+      clearStatus();
+
+      const name = document.getElementById("signupName").value.trim();
+      const staffId = document.getElementById("signupStaffId").value.trim();
+      const role = document.getElementById("signupRole").value;
+      const email = document.getElementById("signupEmail").value.trim();
+      const password = document.getElementById("signupPassword").value.trim();
+      const btn = document.getElementById("signupSubmitBtn");
+
+      if (!name || !email || !password) {
+        showStatus("Please fill in your name, email, and password.", "error");
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Saving to MongoDB...";
+
+      try {
+        const res = await fetch("/api/admin/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, staffId, role, email, password })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          showStatus(data.message || "Could not create account.", "error");
+          btn.disabled = false;
+          btn.textContent = "Create Admin Account";
+          return;
+        }
+
+        localStorage.setItem(
+          "drcafe_admin",
+          JSON.stringify({
+            id: data.id,
+            name: data.name,
+            staffId: data.staffId,
+            email: data.email,
+            role: data.role,
+            loggedInAt: new Date().toISOString()
+          })
+        );
+
+        showStatus("Account saved to MongoDB! Redirecting...", "success");
+        setTimeout(() => {
+          window.location.href = "AdminDashboard.html";
+        }, 700);
+      } catch (err) {
+        showStatus("Server connection failed. Make sure 'node server.js' is running.", "error");
+        btn.disabled = false;
+        btn.textContent = "Create Admin Account";
+      }
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,1190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="api.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #faf6f1;
+      color: #3b2214;
+      min-height: 100vh;
+    }
+
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+      align-items: flex-start;
+    }
+
+    /* Non-Scrolling Left Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      width: 245px;
+      background: #3b2214;
+      color: #f5ebe0;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: width 0.22s ease, padding 0.22s ease;
+      z-index: 40;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      padding: 0;
+      border-right: none;
+    }
+
+    .sidebar-inner {
+      min-width: 213px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 18px;
+    }
+
+    .sidebar-logo-slot {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px dashed #cfa980;
+      background: rgba(207, 169, 128, 0.14);
+      color: #cfa980;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-logo-slot.has-logo {
+      border-style: solid;
+      background: #ffffff;
+    }
+
+    .sidebar-logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sidebar-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 21px;
+      color: #cfa980;
+      line-height: 1.1;
+    }
+
+    .sidebar-tagline {
+      font-size: 10px;
+      color: #cbb6a5;
+      margin-top: 2px;
+    }
+
+    .btn-collapse-sidebar {
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f5ebe0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-collapse-sidebar:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #dcc9b8;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .sidebar-nav a:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .sidebar-nav a.active {
+      background: #9c6633;
+      color: #ffffff;
+    }
+
+    .nav-badge {
+      background: #cfa980;
+      color: #24130a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 16px;
+    }
+
+    .manager-info {
+      font-size: 12px;
+      color: #e6d6c6;
+      padding: 0 8px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .btn-logout {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #b57c45;
+      background: #9c6633;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Main Content */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 0 32px 32px;
+    }
+
+    /* Sticky Always-Visible Header */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 246, 241, 0.96);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      padding: 22px 0 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e6d8c8;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid #d8c3ab;
+      background: #ffffff;
+      color: #3b2214;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-menu-toggle:hover {
+      background: #f2e7da;
+    }
+
+    .page-title {
+      font-size: 23px;
+      font-weight: 800;
+      color: #24130a;
+    }
+
+    .last-updated {
+      font-size: 12px;
+      color: #7a6555;
+      margin-top: 3px;
+    }
+
+    .header-buttons {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .btn-discard {
+      background: #ffffff;
+      color: #3b2214;
+      border: 1px solid #d8c3ab;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-discard:hover {
+      background: #f2e7da;
+    }
+
+    .btn-save-all {
+      background: #9c6633;
+      color: #ffffff;
+      border: 1px solid #754920;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(156, 102, 51, 0.25);
+    }
+
+    .btn-save-all:hover {
+      background: #3b2214;
+    }
+
+    .sheet-card {
+      background: #ffffff;
+      border: 1px solid #e6d8c8;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(59, 34, 20, 0.04);
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .search-box {
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid #d8c3ab;
+      background: #faf6f1;
+      font-family: inherit;
+      font-size: 13px;
+      width: 240px;
+      outline: none;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      font-weight: 700;
+      color: #5c4332;
+    }
+
+    .pill-btn {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid #d8c3ab;
+      background: #ffffff;
+      color: #3b2214;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: #3b2214;
+      color: #ffffff;
+      border-color: #3b2214;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    th {
+      text-align: left;
+      padding: 11px 12px;
+      background: #f5ede3;
+      color: #24130a;
+      font-weight: 800;
+      border-bottom: 1px solid #e6d8c8;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 12px;
+      border-bottom: 1px solid #f2e8dc;
+      vertical-align: middle;
+    }
+
+    .stepper-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .step-btn {
+      width: 28px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid #d8c3ab;
+      background: #faf6f1;
+      font-weight: 800;
+      cursor: pointer;
+      color: #3b2214;
+    }
+
+    .step-btn:hover {
+      background: #ead9c5;
+    }
+
+    .qty-input {
+      width: 68px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid #cbb499;
+      text-align: center;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: #24130a;
+    }
+
+    .unit-select {
+      padding: 6px 8px;
+      border-radius: 7px;
+      border: 1px solid #cbb499;
+      background: #faf6f1;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: #3b2214;
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .badge-ok { background: #dcfce7; color: #166534; }
+    .badge-low { background: #fef3c7; color: #92400e; }
+    .badge-out { background: #fee2e2; color: #991b1b; }
+
+    .action-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-row-update {
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: none;
+      background: #3b2214;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-row-update:hover {
+      background: #9c6633;
+    }
+
+    .btn-row-history {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #d8c3ab;
+      background: #ffffff;
+      color: #3b2214;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-row-history:hover {
+      background: #f5ede3;
+    }
+
+    /* Stock History Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(36, 19, 10, 0.5);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .history-card {
+      background: #ffffff;
+      border: 1px solid #e6d8c8;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 460px;
+      padding: 22px;
+      box-shadow: 0 20px 44px rgba(36, 19, 10, 0.22);
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f0e4d6;
+    }
+
+    .btn-close-modal {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      border: 1px solid #d8c3ab;
+      background: #faf6f1;
+      color: #3b2214;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .history-list {
+      margin-top: 12px;
+      max-height: 320px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-entry {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #faf6f1;
+      border: 1px solid #efe4d7;
+      font-size: 12px;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 800;
+      color: #24130a;
+      margin-bottom: 3px;
+    }
+
+    .history-meta {
+      font-size: 11px;
+      color: #7a6555;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: #24130a;
+      color: #ffffff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.25s ease;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (max-width: 760px) {
+      .admin-layout {
+        flex-direction: column;
+      }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: auto;
+        width: 100%;
+      }
+      .sidebar.collapsed {
+        display: none;
+      }
+      .sidebar-inner {
+        min-width: 0;
+        height: auto;
+      }
+      .main-area {
+        width: 100%;
+        padding: 0 18px 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-layout">
+    <!-- Non-Scrolling Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-inner">
+        <div>
+          <div class="sidebar-brand">
+            <div class="sidebar-logo-slot" id="sidebarLogoSlot">Logo</div>
+            <div>
+              <div class="sidebar-title">Dr. Café</div>
+              <div class="sidebar-tagline">Brewing Connections, One Cup at a Time</div>
+            </div>
+            <button
+              type="button"
+              class="btn-collapse-sidebar"
+              title="Hide menu"
+              onclick="toggleSidebar()"
+            >✕</button>
+          </div>
+
+          <nav class="sidebar-nav">
+            <a href="AdminDashboard.html">Dashboard</a>
+            <a href="AdminOrders.html">
+              <span>Orders Queue</span>
+              <span class="nav-badge" id="activeQueueCount">0</span>
+            </a>
+            <a href="AdminInventory.html" class="active">Daily Stock Records</a>
+            <a href="AdminSales.html">Sales</a>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="manager-info" id="managerDisplay"></div>
+          <button type="button" class="btn-logout" onclick="logoutAdmin()">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Daily Stock Records Workspace -->
+    <main class="main-area">
+      <div class="top-header">
+        <div class="title-group">
+          <button
+            type="button"
+            class="btn-menu-toggle"
+            id="mainMenuToggle"
+            title="Toggle menu"
+            onclick="toggleSidebar()"
+          >☰</button>
+          <div>
+            <h1 class="page-title">Update Stock Records – Daily Inventory</h1>
+            <p class="last-updated" id="lastUpdatedText">Last Updated: Today, 2:25 PM</p>
+          </div>
+        </div>
+
+        <div class="header-buttons">
+          <button type="button" class="btn-discard" onclick="discardChanges()">Discard</button>
+          <button type="button" class="btn-save-all" onclick="saveAllChanges()">SAVE ALL CHANGES</button>
+        </div>
+      </div>
+
+      <section class="sheet-card">
+        <div class="toolbar">
+          <input
+            type="text"
+            id="searchInput"
+            class="search-box"
+            placeholder="Search items..."
+            oninput="renderInventory()"
+          />
+
+          <div class="filter-group" id="categoryPills">
+            <span>Category:</span>
+            <button type="button" class="pill-btn active" onclick="setCategoryFilter('All', this)">All</button>
+            <button type="button" class="pill-btn" onclick="setCategoryFilter('Beans', this)">Beans</button>
+            <button type="button" class="pill-btn" onclick="setCategoryFilter('Dairy', this)">Dairy</button>
+            <button type="button" class="pill-btn" onclick="setCategoryFilter('Syrups & Powders', this)">Syrups & Powders</button>
+            <button type="button" class="pill-btn" onclick="setCategoryFilter('Pantry', this)">Pantry</button>
+            <button type="button" class="pill-btn" onclick="setCategoryFilter('Meat & Produce', this)">Meat & Produce</button>
+            <button type="button" class="pill-btn" onclick="setCategoryFilter('Supplies', this)">Supplies</button>
+          </div>
+
+          <div class="filter-group" id="statusPills">
+            <span>Status:</span>
+            <button type="button" class="pill-btn active" onclick="setStatusFilter('All', this)">All</button>
+            <button type="button" class="pill-btn" onclick="setStatusFilter('In Stock', this)">In Stock</button>
+            <button type="button" class="pill-btn" onclick="setStatusFilter('Low Stock', this)">Low Stock</button>
+            <button type="button" class="pill-btn" onclick="setStatusFilter('Out of Stock', this)">Out of Stock</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item Name</th>
+                <th>Category</th>
+                <th>Current Qty</th>
+                <th>Update Qty</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Full Stock Audit Log Table -->
+      <section class="sheet-card" style="margin-top: 22px;">
+        <div class="toolbar" style="margin-bottom: 12px;">
+          <div>
+            <h2 style="font-size: 17px; font-weight: 800; color: #24130a;">Stock Audit Log</h2>
+            <p style="font-size: 12px; color: #7a6555; margin-top: 2px;">Recent inventory updates and order deductions</p>
+          </div>
+          <button type="button" class="btn-discard" onclick="loadAuditLog()">Refresh Log</button>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Action</th>
+                <th>Change</th>
+                <th>Before → After</th>
+                <th>Reference</th>
+                <th>Time</th>
+              </tr>
+            </thead>
+            <tbody id="auditLogBody">
+              <tr><td colspan="6" style="text-align:center; color:#7a6555;">Loading audit log...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Stock History Modal -->
+  <div class="modal-backdrop" id="historyModal" onclick="if (event.target === this) closeHistoryModal()">
+    <div class="history-card">
+      <div class="history-header">
+        <div>
+          <h2 id="historyTitle" style="font-size: 17px; font-weight: 800; color: #24130a;">Stock History</h2>
+          <p id="historySubtitle" style="font-size: 12px; color: #7a6555; margin-top: 2px;">Recent changes from MongoDB & session</p>
+        </div>
+        <button type="button" class="btn-close-modal" onclick="closeHistoryModal()">✕</button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox">Changes saved!</div>
+
+  <script>
+    const SIDEBAR_LOGO_SRC = "images/logo.jpg";
+    const logoSlot = document.getElementById("sidebarLogoSlot");
+    if (SIDEBAR_LOGO_SRC.trim() !== "") {
+      logoSlot.classList.add("has-logo");
+      logoSlot.innerHTML = `<img src="${SIDEBAR_LOGO_SRC.trim()}" alt="Dr. Cafe Logo" />`;
+    }
+
+    function formatUserPosition(session) {
+      if (!session) return "Staff";
+      const rawPos =
+        session.position ||
+        session.jobTitle ||
+        session.role ||
+        session.userRole ||
+        session.designation ||
+        session.accountType ||
+        session.type ||
+        "";
+
+      const cleaned = String(rawPos).trim();
+      if (!cleaned) return "Staff";
+
+      return cleaned
+        .replace(/[_-]+/g, " ")
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+    }
+
+    const adminSession = JSON.parse(localStorage.getItem("drcafe_admin"));
+    if (!adminSession) {
+      window.location.href = "AdminLogin.html";
+    } else {
+      const userName = adminSession.name || "User";
+      const userPosition = formatUserPosition(adminSession);
+      document.getElementById("managerDisplay").textContent = `${userPosition}: ${userName}`;
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem("drcafe_admin");
+      window.location.href = "AdminLogin.html";
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.toggle("collapsed");
+      localStorage.setItem("drcafe_sidebar_collapsed", sidebar.classList.contains("collapsed") ? "1" : "0");
+    }
+
+    function closeSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.add("collapsed");
+      localStorage.setItem("drcafe_sidebar_collapsed", "1");
+    }
+
+    if (localStorage.getItem("drcafe_sidebar_collapsed") === "1") {
+      document.getElementById("sidebar").classList.add("collapsed");
+    }
+
+    // Automatically close sidebar once a navigation tab is chosen
+    document.querySelectorAll(".sidebar-nav a").forEach(link => {
+      link.addEventListener("click", (e) => {
+        closeSidebar();
+        const href = link.getAttribute("href");
+        if (href && href !== "#") {
+          e.preventDefault();
+          setTimeout(() => {
+            window.location.href = href;
+          }, 140);
+        }
+      });
+    });
+
+    async function syncQueueBadge() {
+      let orders = JSON.parse(localStorage.getItem("drcafe_orders") || "[]");
+      if (window.DrCafeAPI) {
+        const apiOrders = await DrCafeAPI.fetchOrders();
+        if (Array.isArray(apiOrders)) {
+          orders = apiOrders;
+        }
+      }
+      document.getElementById("activeQueueCount").textContent =
+        orders.filter(o => (o.status || "Pending") !== "Served").length;
+    }
+
+    const DEFAULT_RECORDS = [
+      { id: 1, name: "Coffee Beans", sub: "Medium Roast", category: "Beans", qty: 14.5, draftQty: 14.5, unit: "kg", min: 5 },
+      { id: 2, name: "Milk", sub: "Whole Fresh Milk", category: "Dairy", qty: 28, draftQty: 28, unit: "L", min: 10 },
+      { id: 3, name: "Condensed Milk", sub: "Sweetened", category: "Dairy", qty: 8.5, draftQty: 8.5, unit: "L", min: 3 },
+      { id: 4, name: "Eggs", sub: "Large", category: "Dairy", qty: 60, draftQty: 60, unit: "Units", min: 18 },
+      { id: 5, name: "Cheese", sub: "Cheddar Sauce & Slices", category: "Dairy", qty: 6, draftQty: 6, unit: "kg", min: 2 },
+      { id: 6, name: "Mozzarella Cheese", sub: "Block / Sticks", category: "Dairy", qty: 5, draftQty: 5, unit: "kg", min: 2 },
+      { id: 7, name: "Butter", sub: "Unsalted", category: "Dairy", qty: 4.5, draftQty: 4.5, unit: "kg", min: 2 },
+      { id: 8, name: "Chocolate Syrup", sub: "Dark Belgian", category: "Syrups & Powders", qty: 5.5, draftQty: 5.5, unit: "L", min: 2 },
+      { id: 9, name: "Matcha Powder", sub: "Ceremonial Grade", category: "Syrups & Powders", qty: 2.4, draftQty: 2.4, unit: "kg", min: 0.8 },
+      { id: 10, name: "Strawberry Puree", sub: "Fruit Compote", category: "Syrups & Powders", qty: 4.2, draftQty: 4.2, unit: "L", min: 1.5 },
+      { id: 11, name: "Brown Sugar Syrup", sub: "Muscovado", category: "Syrups & Powders", qty: 4.8, draftQty: 4.8, unit: "L", min: 1.5 },
+      { id: 12, name: "Sugar", sub: "White Refined", category: "Pantry", qty: 9.2, draftQty: 9.2, unit: "kg", min: 3 },
+      { id: 13, name: "Flour", sub: "All-Purpose", category: "Pantry", qty: 8, draftQty: 8, unit: "kg", min: 3 },
+      { id: 14, name: "Jasmine Rice", sub: "Steamed Grains", category: "Pantry", qty: 20, draftQty: 20, unit: "kg", min: 6 },
+      { id: 15, name: "Bread Loaf", sub: "Brioche & Sliced", category: "Pantry", qty: 48, draftQty: 48, unit: "Units", min: 15 },
+      { id: 16, name: "Baking Powder", sub: "Pastry Leavener", category: "Pantry", qty: 2.5, draftQty: 2.5, unit: "kg", min: 0.5 },
+      { id: 17, name: "Chicken Breast", sub: "Fillet & Shredded", category: "Meat & Produce", qty: 12, draftQty: 12, unit: "kg", min: 4 },
+      { id: 18, name: "Spam", sub: "Classic Luncheon Meat", category: "Meat & Produce", qty: 24, draftQty: 24, unit: "Units", min: 8 },
+      { id: 19, name: "French Fries", sub: "Shoestring Cut", category: "Meat & Produce", qty: 15, draftQty: 15, unit: "kg", min: 5 },
+      { id: 20, name: "Tortilla Chips", sub: "Corn Nachos", category: "Meat & Produce", qty: 10, draftQty: 10, unit: "kg", min: 3 },
+      { id: 21, name: "Onion", sub: "White Rings", category: "Meat & Produce", qty: 8, draftQty: 8, unit: "kg", min: 3 },
+      { id: 22, name: "Napkins", sub: "Dispenser", category: "Supplies", qty: 2500, draftQty: 2500, unit: "Units", min: 500 },
+      { id: 23, name: "Cups", sub: "12oz & 16oz", category: "Supplies", qty: 5000, draftQty: 5000, unit: "Units", min: 1000 },
+      { id: 24, name: "Pastry Boxes", sub: "Takeout & Meal Box", category: "Supplies", qty: 300, draftQty: 300, unit: "Units", min: 50 }
+    ];
+
+    let records = JSON.parse(localStorage.getItem("drcafe_daily_records")) || structuredClone(DEFAULT_RECORDS);
+    let catFilter = "All";
+    let statusFilter = "All";
+
+    async function loadInventoryFromApi() {
+      if (window.DrCafeAPI) {
+        const apiItems = await DrCafeAPI.fetchInventory();
+        if (Array.isArray(apiItems) && apiItems.length > 0) {
+          records = apiItems.map(item => ({
+            ...item,
+            qty: Number(item.qty) || 0,
+            draftQty: Number(item.draftQty ?? item.qty) || 0,
+            min: Number(item.min) ?? 5
+          }));
+          localStorage.setItem("drcafe_daily_records", JSON.stringify(records));
+          renderInventory();
+          return;
+        }
+      }
+      renderInventory();
+    }
+
+    function getStatus(item) {
+      if (item.qty <= 0) return { label: "Out of Stock", cls: "badge-out" };
+      if (item.qty < item.min) return { label: "Low Stock", cls: "badge-low" };
+      return { label: "In Stock", cls: "badge-ok" };
+    }
+
+    function setCategoryFilter(cat, btn) {
+      catFilter = cat;
+      document.querySelectorAll("#categoryPills .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderInventory();
+    }
+
+    function setStatusFilter(st, btn) {
+      statusFilter = st;
+      document.querySelectorAll("#statusPills .pill-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderInventory();
+    }
+
+    function stepDraft(id, delta) {
+      const item = records.find(r => r.id === id);
+      if (!item) return;
+      const nextVal = Math.max(0, Number((Number(item.draftQty) + delta).toFixed(2)));
+      item.draftQty = nextVal;
+      renderInventory();
+    }
+
+    function updateDraftInput(id, val) {
+      const item = records.find(r => r.id === id);
+      if (!item) return;
+      item.draftQty = Math.max(0, parseFloat(val) || 0);
+    }
+
+    function updateUnit(id, unit) {
+      const item = records.find(r => r.id === id);
+      if (!item) return;
+      item.unit = unit;
+      renderInventory();
+    }
+
+    function saveLocalLogs(entries) {
+      const existing = JSON.parse(localStorage.getItem("drcafe_stock_logs") || "[]");
+      localStorage.setItem("drcafe_stock_logs", JSON.stringify([...entries, ...existing].slice(0, 150)));
+    }
+
+    async function recordStockLogs(entries) {
+      if (!Array.isArray(entries) || entries.length === 0) return;
+      saveLocalLogs(entries);
+      if (window.DrCafeAPI) {
+        await DrCafeAPI.createStockLogs(entries);
+      }
+    }
+
+    async function updateSingleRow(id) {
+      const item = records.find(r => r.id === id);
+      if (!item) return;
+
+      const prevQty = Number(item.qty) || 0;
+      const nextQty = Number(item.draftQty) || 0;
+      const delta = Number((nextQty - prevQty).toFixed(3));
+      const reference = adminSession?.name || "User";
+      const actionLabel = delta > 0 ? "Stock Restock" : "Manual Update";
+
+      item.qty = nextQty;
+      item.draftQty = nextQty;
+
+      let loggedOnServer = false;
+      if (window.DrCafeAPI) {
+        const updatedDoc = await DrCafeAPI.updateInventoryItem(item.id, {
+          qty: nextQty,
+          draftQty: nextQty,
+          unit: item.unit,
+          action: actionLabel,
+          reference
+        });
+        if (updatedDoc) {
+          loggedOnServer = true;
+        }
+      }
+
+      if (delta !== 0) {
+        const logEntry = {
+          itemId: item.id,
+          itemName: item.name,
+          action: actionLabel,
+          previousQty: prevQty,
+          newQty: nextQty,
+          delta,
+          unit: item.unit,
+          reference,
+          createdAt: new Date().toISOString()
+        };
+        if (loggedOnServer) {
+          saveLocalLogs([logEntry]);
+        } else {
+          await recordStockLogs([logEntry]);
+        }
+      }
+
+      persistRecords(`${item.name} updated to ${item.qty} ${item.unit}`);
+      renderInventory();
+    }
+
+    async function saveAllChanges() {
+      const changedLogs = [];
+      const reference = adminSession?.name || "User";
+
+      records.forEach(item => {
+        const prevQty = Number(item.qty) || 0;
+        const nextQty = Number(item.draftQty) || 0;
+        const delta = Number((nextQty - prevQty).toFixed(3));
+
+        item.qty = nextQty;
+        item.draftQty = nextQty;
+
+        if (delta !== 0) {
+          changedLogs.push({
+            itemId: item.id,
+            itemName: item.name,
+            action: "Bulk Save",
+            previousQty: prevQty,
+            newQty: nextQty,
+            delta,
+            unit: item.unit,
+            reference,
+            createdAt: new Date().toISOString()
+          });
+        }
+      });
+
+      if (window.DrCafeAPI) {
+        await DrCafeAPI.saveInventory(records);
+      }
+
+      if (changedLogs.length > 0) {
+        await recordStockLogs(changedLogs);
+      }
+
+      persistRecords("All daily stock changes saved!");
+      renderInventory();
+    }
+
+    function discardChanges() {
+      records.forEach(item => {
+        item.draftQty = item.qty;
+      });
+      showToast("Unsaved edits discarded.");
+      renderInventory();
+    }
+
+    function persistRecords(message) {
+      localStorage.setItem("drcafe_daily_records", JSON.stringify(records));
+      const nowLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("lastUpdatedText").textContent = `Last Updated: Today, ${nowLabel}`;
+      showToast(message);
+      loadAuditLog();
+    }
+
+    async function loadAuditLog() {
+      const tbody = document.getElementById("auditLogBody");
+      if (!tbody) return;
+
+      let logs = JSON.parse(localStorage.getItem("drcafe_stock_logs") || "[]");
+      if (window.DrCafeAPI) {
+        const apiLogs = await DrCafeAPI.fetchStockLogs();
+        if (Array.isArray(apiLogs)) {
+          logs = apiLogs;
+        }
+      }
+
+      if (!logs || logs.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#7a6555;">No stock changes recorded yet.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = logs.slice(0, 25).map(entry => {
+        const deltaNum = Number(entry.delta) || 0;
+        const sign = deltaNum > 0 ? "+" : "";
+        const timeStr = entry.createdAt
+          ? new Date(entry.createdAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+          : "";
+        const fmt = v => Number(v || 0).toFixed(2).replace(/\.?0+$/, "");
+
+        return `
+          <tr>
+            <td><strong>${entry.itemName}</strong></td>
+            <td>${entry.action || "Update"}</td>
+            <td><strong>${sign}${deltaNum} ${entry.unit || ""}</strong></td>
+            <td>${fmt(entry.previousQty)} → <strong>${fmt(entry.newQty)} ${entry.unit || ""}</strong></td>
+            <td>${entry.reference || "—"}</td>
+            <td style="color:#7a6555; font-size:12px;">${timeStr}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    async function showHistory(name) {
+      document.getElementById("historyTitle").textContent = `${name} — Stock History`;
+      const listEl = document.getElementById("historyList");
+      listEl.innerHTML = `<p style="font-size:12px; color:#7a6555;">Loading history...</p>`;
+      document.getElementById("historyModal").classList.add("open");
+
+      let logs = JSON.parse(localStorage.getItem("drcafe_stock_logs") || "[]").filter(
+        l => l.itemName.toLowerCase() === name.toLowerCase()
+      );
+
+      if (window.DrCafeAPI) {
+        const apiLogs = await DrCafeAPI.fetchStockLogs(name);
+        if (Array.isArray(apiLogs) && apiLogs.length > 0) {
+          logs = apiLogs;
+        }
+      }
+
+      if (logs.length === 0) {
+        listEl.innerHTML = `<p style="font-size:12px; color:#7a6555; padding:12px 0;">No recorded stock changes for ${name} yet.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = logs.map(entry => {
+        const deltaNum = Number(entry.delta) || 0;
+        const sign = deltaNum > 0 ? "+" : "";
+        const timeStr = entry.createdAt
+          ? new Date(entry.createdAt).toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })
+          : "";
+
+        return `
+          <div class="history-entry">
+            <div class="history-top">
+              <span>${entry.action}${entry.reference ? ` (${entry.reference})` : ""}</span>
+              <span>${sign}${deltaNum} ${entry.unit || ""}</span>
+            </div>
+            <div class="history-meta">
+              ${Number(entry.previousQty).toFixed(2).replace(/\.?0+$/, "")} → <strong>${Number(entry.newQty).toFixed(2).replace(/\.?0+$/, "")} ${entry.unit || ""}</strong>${timeStr ? ` • ${timeStr}` : ""}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function closeHistoryModal() {
+      document.getElementById("historyModal").classList.remove("open");
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toastBox");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function renderInventory() {
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+
+      const filtered = records.filter(item => {
+        const st = getStatus(item).label;
+        const matchesSearch = item.name.toLowerCase().includes(search) || item.sub.toLowerCase().includes(search);
+        const matchesCat = catFilter === "All" || item.category === catFilter;
+        const matchesStatus = statusFilter === "All" || st === statusFilter;
+        return matchesSearch && matchesCat && matchesStatus;
+      });
+
+      document.getElementById("inventoryBody").innerHTML = filtered.map(item => {
+        const st = getStatus(item);
+        const stepSize = item.unit === "Units" ? 1 : 0.5;
+
+        return `
+          <tr>
+            <td>
+              <strong>${item.name}</strong>
+              <div style="font-size:11px; color:#7a6555;">${item.sub}</div>
+            </td>
+            <td>${item.category}</td>
+            <td><strong>${item.qty} ${item.unit}</strong></td>
+            <td>
+              <div class="stepper-group">
+                <button type="button" class="step-btn" onclick="stepDraft(${item.id}, -${stepSize})">-</button>
+                <input
+                  type="number"
+                  step="any"
+                  min="0"
+                  class="qty-input"
+                  value="${item.draftQty}"
+                  onchange="updateDraftInput(${item.id}, this.value)"
+                />
+                <button type="button" class="step-btn" onclick="stepDraft(${item.id}, ${stepSize})">+</button>
+                <select class="unit-select" onchange="updateUnit(${item.id}, this.value)">
+                  <option value="kg" ${item.unit === "kg" ? "selected" : ""}>kg</option>
+                  <option value="L" ${item.unit === "L" ? "selected" : ""}>L</option>
+                  <option value="Units" ${item.unit === "Units" ? "selected" : ""}>Units</option>
+                </select>
+              </div>
+            </td>
+            <td><span class="status-badge ${st.cls}">${st.label}</span></td>
+            <td>
+              <div class="action-btns">
+                <button type="button" class="btn-row-update" onclick="updateSingleRow(${item.id})">Update</button>
+                <button type="button" class="btn-row-history" onclick="showHistory('${item.name.replace(/'/g, "\\'")}')">History</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    syncQueueBadge();
+    loadInventoryFromApi();
+    loadAuditLog();
+  </script>
+</body>
+</html>

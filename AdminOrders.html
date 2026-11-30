@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="api.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #faf6f1;
+      color: #3b2214;
+    }
+
+    .admin-layout {
+      display: flex;
+      height: 100vh;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    /* Locked Non-Scrolling Left Sidebar */
+    .sidebar {
+      height: 100vh;
+      width: 245px;
+      background: #3b2214;
+      color: #f5ebe0;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+      overflow: hidden;
+      transition: width 0.22s ease, padding 0.22s ease;
+      z-index: 40;
+    }
+
+    .sidebar.collapsed {
+      width: 0;
+      padding: 0;
+      border-right: none;
+    }
+
+    .sidebar-inner {
+      min-width: 213px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .sidebar-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 4px 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      margin-bottom: 18px;
+    }
+
+    .sidebar-logo-slot {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      border: 1.5px dashed #cfa980;
+      background: rgba(207, 169, 128, 0.14);
+      color: #cfa980;
+      font-size: 9px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    .sidebar-logo-slot.has-logo {
+      border-style: solid;
+      background: #ffffff;
+    }
+
+    .sidebar-logo-slot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .sidebar-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 21px;
+      color: #cfa980;
+      line-height: 1.1;
+    }
+
+    .sidebar-tagline {
+      font-size: 10px;
+      color: #cbb6a5;
+      margin-top: 2px;
+    }
+
+    .btn-collapse-sidebar {
+      margin-left: auto;
+      background: rgba(255, 255, 255, 0.08);
+      color: #f5ebe0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 8px;
+      width: 30px;
+      height: 30px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-collapse-sidebar:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .sidebar-nav a {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: #dcc9b8;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 6px;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .sidebar-nav a:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .sidebar-nav a.active {
+      background: #9c6633;
+      color: #ffffff;
+    }
+
+    .nav-badge {
+      background: #cfa980;
+      color: #24130a;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .sidebar-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 16px;
+    }
+
+    .manager-info {
+      font-size: 12px;
+      color: #e6d6c6;
+      padding: 0 8px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    .btn-logout {
+      width: 100%;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid #b57c45;
+      background: #9c6633;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-logout:hover {
+      background: #7c4e24;
+    }
+
+    /* Independently Scrollable Right Main Area */
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      height: 100vh;
+      overflow-y: auto;
+      padding: 0 32px 48px;
+    }
+
+    /* Sticky Always-Visible Header */
+    .page-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(250, 246, 241, 0.96);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 22px 0 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid #e6d8c8;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .btn-menu-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid #d8c3ab;
+      background: #ffffff;
+      color: #3b2214;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-menu-toggle:hover {
+      background: #f2e7da;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 800;
+      color: #24130a;
+    }
+
+    .page-sub {
+      font-size: 13px;
+      color: #7a6555;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .sales-pill-link {
+      text-decoration: none;
+      background: #f5ede3;
+      color: #3b2214;
+      border: 1px solid #d8c3ab;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+      transition: background 0.2s ease;
+    }
+
+    .sales-pill-link:hover {
+      background: #ead9c5;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: #3b2214;
+      border: 1px solid #d8c3ab;
+      padding: 9px 15px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-outline:hover {
+      background: #f2e7da;
+    }
+
+    /* Status Filter Tabs */
+    .status-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab-btn {
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1px solid #d8c3ab;
+      background: #ffffff;
+      color: #3b2214;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #3b2214;
+      color: #ffffff;
+      border-color: #3b2214;
+    }
+
+    /* Search & Payment Filter */
+    .filter-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+    }
+
+    .filter-input,
+    .filter-select {
+      padding: 9px 13px;
+      border-radius: 10px;
+      border: 1px solid #d8c3ab;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      color: #3b2214;
+      outline: none;
+    }
+
+    .filter-input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    /* Order Tickets Grid */
+    .orders-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 18px;
+    }
+
+    .order-card {
+      background: #ffffff;
+      border: 1px solid #e6d8c8;
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 4px 16px rgba(59, 34, 20, 0.04);
+    }
+
+    .order-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #f2e8dc;
+    }
+
+    .order-num {
+      font-size: 16px;
+      font-weight: 800;
+      color: #24130a;
+    }
+
+    .order-customer {
+      font-size: 13px;
+      font-weight: 700;
+      color: #5c4332;
+      margin-top: 2px;
+    }
+
+    .order-meta {
+      font-size: 11px;
+      color: #7a6555;
+      margin-top: 2px;
+    }
+
+    .status-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .st-pending { background: #fef3c7; color: #92400e; }
+    .st-preparing { background: #e0f2fe; color: #075985; }
+    .st-ready { background: #dcfce7; color: #166534; }
+    .st-served { background: #f3ece4; color: #5c4332; }
+
+    .order-items-list {
+      list-style: none;
+      margin: 12px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .order-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      padding-bottom: 6px;
+      border-bottom: 1px dashed #f0e4d6;
+    }
+
+    .order-item-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .item-specs {
+      font-size: 11px;
+      color: #7a6555;
+      margin-top: 1px;
+    }
+
+    .item-note {
+      font-size: 11px;
+      color: #82491b;
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .order-card-footer {
+      border-top: 1px solid #f2e8dc;
+      padding-top: 12px;
+      margin-top: 6px;
+    }
+
+    .order-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 800;
+      color: #24130a;
+      margin-bottom: 10px;
+    }
+
+    .card-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-step {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: none;
+      background: #9c6633;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .btn-step:hover {
+      background: #3b2214;
+    }
+
+    .btn-step.done-btn {
+      background: #e6d8c8;
+      color: #4a2e19;
+      cursor: default;
+    }
+
+    .btn-remove {
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid #e5b8b8;
+      background: #fff5f5;
+      color: #991b1b;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-remove:hover {
+      background: #fee2e2;
+    }
+
+    .empty-state {
+      background: #ffffff;
+      border: 1px dashed #cfa980;
+      border-radius: 16px;
+      padding: 40px 20px;
+      text-align: center;
+      color: #7a6555;
+      font-size: 14px;
+    }
+
+    @media (max-width: 760px) {
+      html, body {
+        overflow: auto;
+        height: auto;
+      }
+      .admin-layout {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+      }
+      .sidebar {
+        position: sticky;
+        top: 0;
+        height: auto;
+        width: 100%;
+      }
+      .sidebar.collapsed {
+        display: none;
+      }
+      .sidebar-inner {
+        min-width: 0;
+        height: auto;
+      }
+      .main-area {
+        width: 100%;
+        height: auto;
+        overflow-y: visible;
+        padding: 0 18px 36px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="admin-layout">
+    <!-- Locked Non-Scrolling Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-inner">
+        <div>
+          <div class="sidebar-brand">
+            <div class="sidebar-logo-slot" id="sidebarLogoSlot">Logo</div>
+            <div>
+              <div class="sidebar-title">Dr. Café</div>
+              <div class="sidebar-tagline">Brewing Connections, One Cup at a Time</div>
+            </div>
+            <button
+              type="button"
+              class="btn-collapse-sidebar"
+              title="Hide menu"
+              onclick="toggleSidebar()"
+            >✕</button>
+          </div>
+
+          <nav class="sidebar-nav">
+            <a href="AdminDashboard.html">Dashboard</a>
+            <a href="AdminOrders.html" class="active">
+              <span>Orders Queue</span>
+              <span class="nav-badge" id="activeQueueCount">0</span>
+            </a>
+            <a href="AdminInventory.html">Daily Stock Records</a>
+            <a href="AdminSales.html">Sales</a>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="manager-info" id="managerDisplay"></div>
+          <button type="button" class="btn-logout" onclick="logoutAdmin()">Logout</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Independently Scrollable Orders Queue -->
+    <main class="main-area">
+      <div class="page-header">
+        <div class="title-group">
+          <button
+            type="button"
+            class="btn-menu-toggle"
+            id="mainMenuToggle"
+            title="Toggle menu"
+            onclick="toggleSidebar()"
+          >☰</button>
+          <div>
+            <h1 class="page-title">Orders & Kitchen Queue</h1>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <a href="AdminSales.html" class="sales-pill-link" id="ordersSalesBadge">Today's Sales: ₱0.00</a>
+          <button type="button" class="btn-outline" id="sampleTicketBtn" onclick="loadSampleOrder()">+ Add Sample Ticket</button>
+          <button type="button" class="btn-outline" onclick="clearServedOrders()">Clear Served</button>
+        </div>
+      </div>
+
+      <div class="status-tabs">
+        <button class="tab-btn active" onclick="setStatusTab('All', this)">All Orders</button>
+        <button class="tab-btn" onclick="setStatusTab('Pending', this)">Pending</button>
+        <button class="tab-btn" onclick="setStatusTab('Preparing', this)">Preparing</button>
+        <button class="tab-btn" onclick="setStatusTab('Ready', this)">Ready</button>
+        <button class="tab-btn" onclick="setStatusTab('Served', this)">Served</button>
+      </div>
+
+      <div class="filter-bar">
+        <input
+          type="text"
+          id="orderSearch"
+          class="filter-input"
+          placeholder="Search order #, customer name, table, or drink..."
+          oninput="renderOrders()"
+        />
+        <select id="paymentFilter" class="filter-select" onchange="renderOrders()">
+          <option value="All">All Payment Methods</option>
+          <option value="Cash">Cash</option>
+          <option value="Card">Card</option>
+          <option value="QR Payment">QR Payment</option>
+        </select>
+      </div>
+
+      <div id="ordersContainer"></div>
+    </main>
+  </div>
+
+  <script>
+    const SIDEBAR_LOGO_SRC = "images/logo.jpg";
+    const logoSlot = document.getElementById("sidebarLogoSlot");
+    if (SIDEBAR_LOGO_SRC.trim() !== "") {
+      logoSlot.classList.add("has-logo");
+      logoSlot.innerHTML = `<img src="${SIDEBAR_LOGO_SRC.trim()}" alt="Dr. Cafe Logo" />`;
+    }
+
+    function formatUserPosition(session) {
+      if (!session) return "Staff";
+      const rawPos =
+        session.position ||
+        session.jobTitle ||
+        session.role ||
+        session.userRole ||
+        session.designation ||
+        session.accountType ||
+        session.type ||
+        "";
+
+      const cleaned = String(rawPos).trim();
+      if (!cleaned) return "Staff";
+
+      return cleaned
+        .replace(/[_-]+/g, " ")
+        .replace(/\b\w/g, (ch) => ch.toUpperCase());
+    }
+
+    const adminSession = JSON.parse(localStorage.getItem("drcafe_admin"));
+    if (!adminSession) {
+      window.location.href = "AdminLogin.html";
+    } else {
+      const userName = adminSession.name || "User";
+      const userPosition = formatUserPosition(adminSession);
+      document.getElementById("managerDisplay").textContent = `${userPosition}: ${userName}`;
+    }
+
+    function logoutAdmin() {
+      localStorage.removeItem("drcafe_admin");
+      window.location.href = "AdminLogin.html";
+    }
+
+    function toggleSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.toggle("collapsed");
+      localStorage.setItem("drcafe_sidebar_collapsed", sidebar.classList.contains("collapsed") ? "1" : "0");
+    }
+
+    function closeSidebar() {
+      const sidebar = document.getElementById("sidebar");
+      sidebar.classList.add("collapsed");
+      localStorage.setItem("drcafe_sidebar_collapsed", "1");
+    }
+
+    if (localStorage.getItem("drcafe_sidebar_collapsed") === "1") {
+      document.getElementById("sidebar").classList.add("collapsed");
+    }
+
+    // Automatically close sidebar once a navigation tab is chosen
+    document.querySelectorAll(".sidebar-nav a").forEach(link => {
+      link.addEventListener("click", (e) => {
+        closeSidebar();
+        const href = link.getAttribute("href");
+        if (href && href !== "#") {
+          e.preventDefault();
+          setTimeout(() => {
+            window.location.href = href;
+          }, 140);
+        }
+      });
+    });
+
+    let currentStatusTab = "All";
+    let isAddingSample = false;
+    let ordersCache = JSON.parse(localStorage.getItem("drcafe_orders") || "[]").map(o => ({
+      ...o,
+      status: o.status || "Pending"
+    }));
+
+    function getOrders() {
+      return ordersCache;
+    }
+
+    function saveOrdersLocal(orders) {
+      ordersCache = orders.map(o => ({
+        ...o,
+        status: o.status || "Pending"
+      }));
+      localStorage.setItem("drcafe_orders", JSON.stringify(ordersCache));
+    }
+
+    async function refreshOrdersSalesBadge() {
+      const badge = document.getElementById("ordersSalesBadge");
+      if (!badge) return;
+
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      let todayTotal = getOrders()
+        .filter(o => o.createdAt && new Date(o.createdAt) >= todayStart)
+        .reduce((sum, o) => sum + (Number(o.total) || 0), 0);
+
+      if (window.DrCafeAPI) {
+        const todayReport = await DrCafeAPI.fetchSales("today", "All");
+        if (todayReport && todayReport.summary) {
+          todayTotal = todayReport.summary.totalRevenue || 0;
+        }
+      }
+
+      badge.textContent = `Today's Sales: ₱${Number(todayTotal).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      })}`;
+    }
+
+    async function loadOrdersFromApi() {
+      if (window.DrCafeAPI) {
+        const apiOrders = await DrCafeAPI.fetchOrders();
+        if (Array.isArray(apiOrders)) {
+          saveOrdersLocal(apiOrders);
+          renderOrders();
+          refreshOrdersSalesBadge();
+          return;
+        }
+      }
+      renderOrders();
+      refreshOrdersSalesBadge();
+    }
+
+    function setStatusTab(status, btn) {
+      currentStatusTab = status;
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      renderOrders();
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === "Preparing") return "st-preparing";
+      if (status === "Ready") return "st-ready";
+      if (status === "Served") return "st-served";
+      return "st-pending";
+    }
+
+    function getNextActionLabel(status) {
+      if (status === "Pending") return "Start Preparing";
+      if (status === "Preparing") return "Mark Ready";
+      if (status === "Ready") return "Mark Served";
+      return "Completed";
+    }
+
+    async function advanceOrderStatus(orderNumber) {
+      const orders = [...getOrders()];
+      const idx = orders.findIndex(o => o.orderNumber === orderNumber);
+      if (idx === -1) return;
+
+      const flow = ["Pending", "Preparing", "Ready", "Served"];
+      const currentPos = flow.indexOf(orders[idx].status);
+      if (currentPos < flow.length - 1) {
+        const nextStatus = flow[currentPos + 1];
+        orders[idx] = { ...orders[idx], status: nextStatus };
+        saveOrdersLocal(orders);
+        renderOrders();
+
+        if (window.DrCafeAPI) {
+          await DrCafeAPI.updateOrderStatus(orderNumber, nextStatus);
+        }
+      }
+    }
+
+    async function deleteOrder(orderNumber) {
+      const remaining = getOrders().filter(o => o.orderNumber !== orderNumber);
+      saveOrdersLocal(remaining);
+      renderOrders();
+      refreshOrdersSalesBadge();
+
+      if (window.DrCafeAPI) {
+        const res = await DrCafeAPI.deleteOrder(orderNumber);
+        if (res && res.deleted) {
+          await loadOrdersFromApi();
+        }
+      }
+    }
+
+    async function clearServedOrders() {
+      const activeOnly = getOrders().filter(o => o.status !== "Served");
+      saveOrdersLocal(activeOnly);
+      renderOrders();
+
+      if (window.DrCafeAPI) {
+        await DrCafeAPI.clearServedOrders();
+        await loadOrdersFromApi();
+      }
+    }
+
+    async function loadSampleOrder() {
+      if (isAddingSample) return;
+      isAddingSample = true;
+
+      const btn = document.getElementById("sampleTicketBtn");
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Adding...";
+      }
+
+      let nextNum = parseInt(localStorage.getItem("drcafe_order_num") || "1", 10);
+      if (window.DrCafeAPI) {
+        const fetchedNum = await DrCafeAPI.fetchNextOrderNumber();
+        if (typeof fetchedNum === "number" && !Number.isNaN(fetchedNum)) {
+          nextNum = fetchedNum;
+        }
+      }
+
+      const code = `#${String(nextNum).padStart(5, "0")}`;
+      const sampleOrder = {
+        orderNumber: code,
+        customer: "Lance",
+        mode: "Dine-in",
+        table: "Table 3",
+        paymentMethod: "QR Payment",
+        status: "Pending",
+        items: [
+          { name: "Spanish Latte", qty: 1, price: 115, sugar: "Less", ice: "Normal", note: "Extra cinnamon" },
+          { name: "Butter Croissant", qty: 1, price: 85, sugar: "N/A", ice: "N/A", note: "Warm please" }
+        ],
+        subtotal: 196,
+        tax: 4,
+        total: 200,
+        createdAt: new Date().toISOString()
+      };
+
+      if (window.DrCafeAPI) {
+        const res = await DrCafeAPI.createOrder(sampleOrder);
+        if (res && res.order) {
+          if (typeof res.nextOrderNumber === "number") {
+            localStorage.setItem("drcafe_order_num", String(res.nextOrderNumber));
+          } else {
+            localStorage.setItem("drcafe_order_num", String(nextNum + 1));
+          }
+          await loadOrdersFromApi();
+          isAddingSample = false;
+          if (btn) {
+            btn.disabled = false;
+            btn.textContent = "+ Add Sample Ticket";
+          }
+          return;
+        }
+      }
+
+      const updated = [sampleOrder, ...getOrders()];
+      saveOrdersLocal(updated);
+      localStorage.setItem("drcafe_order_num", String(nextNum + 1));
+      renderOrders();
+      refreshOrdersSalesBadge();
+
+      isAddingSample = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.textContent = "+ Add Sample Ticket";
+      }
+    }
+
+    function renderOrders() {
+      const allOrders = getOrders();
+      const activeCount = allOrders.filter(o => o.status !== "Served").length;
+      document.getElementById("activeQueueCount").textContent = activeCount;
+
+      const query = document.getElementById("orderSearch").value.trim().toLowerCase();
+      const paymentFilter = document.getElementById("paymentFilter").value;
+
+      const filtered = allOrders.filter(order => {
+        const matchesTab = currentStatusTab === "All" || order.status === currentStatusTab;
+        const matchesPayment = paymentFilter === "All" || order.paymentMethod === paymentFilter;
+        const itemNames = (order.items || []).map(i => i.name.toLowerCase()).join(" ");
+        const matchesQuery =
+          (order.orderNumber || "").toLowerCase().includes(query) ||
+          (order.customer || "").toLowerCase().includes(query) ||
+          (order.table || "").toLowerCase().includes(query) ||
+          itemNames.includes(query);
+
+        return matchesTab && matchesPayment && matchesQuery;
+      });
+
+      const container = document.getElementById("ordersContainer");
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">No orders found in this queue view.</div>`;
+        return;
+      }
+
+      container.innerHTML = `
+        <div class="orders-grid">
+          ${filtered.map(order => {
+            const locationText = order.table ? `${order.mode || "Dine-in"} • ${order.table}` : (order.mode || "Take-out");
+            const timeText = order.createdAt
+              ? new Date(order.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+              : "";
+            const isServed = order.status === "Served";
+
+            return `
+              <article class="order-card">
+                <div>
+                  <div class="order-card-top">
+                    <div>
+                      <div class="order-num">${order.orderNumber}</div>
+                      <div class="order-customer">${order.customer}</div>
+                      <div class="order-meta">${locationText} • ${order.paymentMethod}${timeText ? ` • ${timeText}` : ""}</div>
+                    </div>
+                    <span class="status-pill ${getStatusBadgeClass(order.status)}">${order.status}</span>
+                  </div>
+
+                  <ul class="order-items-list">
+                    ${(order.items || []).map(item => `
+                      <li class="order-item-row">
+                        <div>
+                          <strong>${item.qty}x ${item.name}</strong>
+                          ${item.sugar && item.sugar !== "N/A" ? `<div class="item-specs">Sugar: ${item.sugar} • Ice: ${item.ice}</div>` : ""}
+                          ${item.note ? `<div class="item-note">Note: "${item.note}"</div>` : ""}
+                        </div>
+                        <strong>₱${(Number(item.price) * Number(item.qty)).toFixed(2)}</strong>
+                      </li>
+                    `).join("")}
+                  </ul>
+                </div>
+
+                <div class="order-card-footer">
+                  <div class="order-total-row">
+                    <span>Total Paid</span>
+                    <span>₱${Number(order.total || 0).toFixed(2)}</span>
+                  </div>
+
+                  <div class="card-actions">
+                    <button
+                      type="button"
+                      class="btn-step ${isServed ? "done-btn" : ""}"
+                      ${isServed ? "disabled" : `onclick="advanceOrderStatus('${order.orderNumber}')"`}
+                    >
+                      ${getNextActionLabel(order.status)}
+                    </button>
+                    <button type="button" class="btn-remove" onclick="deleteOrder('${order.orderNumber}')">Remove</button>
+                  </div>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+      `;
+    }
+
+    loadOrdersFromApi();
+  </script>
+</body>
+</html>

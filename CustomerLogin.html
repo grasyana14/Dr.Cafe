@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dr. Cafe</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #ffffff;
+      color: #3b2214;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Main Stage */
+    .login-stage {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow: hidden;
+    }
+
+    /* Animated Rising Steam Wisps */
+    .steam-left {
+      position: absolute;
+      top: 18px;
+      left: 3%;
+      width: 170px;
+      height: 360px;
+      z-index: 2;
+      pointer-events: none;
+      animation: floatSteam 5.5s ease-in-out infinite;
+    }
+
+    .steam-right {
+      position: absolute;
+      top: 30%;
+      right: 5%;
+      width: 70px;
+      height: 150px;
+      z-index: 2;
+      pointer-events: none;
+      animation: floatSteam 4.5s ease-in-out infinite reverse;
+    }
+
+    @keyframes floatSteam {
+      0%, 100% {
+        transform: translateY(0) scale(1);
+        opacity: 0.85;
+      }
+      50% {
+        transform: translateY(-10px) scale(1.03);
+        opacity: 1;
+      }
+    }
+
+    /* Bottom Coffee Bean Pattern */
+    .bean-floor {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 47%;
+      background-color: #ffffff;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='92' viewBox='0 0 120 92'%3E%3Cg fill='%23331b0e'%3E%3Cellipse cx='24' cy='22' rx='19' ry='11' transform='rotate(-28 24 22)'/%3E%3Cpath d='M9 28 Q24 20 39 16' stroke='%23ffffff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='84' cy='20' rx='19' ry='11' transform='rotate(16 84 20)'/%3E%3Cpath d='M67 16 Q84 22 101 24' stroke='%23ffffff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='54' cy='58' rx='19' ry='11' transform='rotate(-12 54 58)'/%3E%3Cpath d='M37 61 Q54 56 71 55' stroke='%23ffffff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3Cellipse cx='106' cy='68' rx='19' ry='11' transform='rotate(72 106 68)'/%3E%3Cpath d='M102 51 Q108 68 110 85' stroke='%23ffffff' stroke-width='2.2' fill='none' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E");
+      z-index: 1;
+    }
+
+    /* Center Tan Login Card */
+    .login-card {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 390px;
+      background: #cfa980;
+      border: 1.5px solid #9c764e;
+      border-radius: 18px;
+      padding: 46px 32px 32px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(51, 27, 14, 0.16);
+    }
+
+    .beans-top-badge {
+      position: absolute;
+      top: -38px;
+      left: 50%;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 4px 6px rgba(44, 22, 8, 0.18));
+    }
+
+    .cafe-title {
+      font-family: 'Pacifico', cursive;
+      font-size: 36px;
+      color: #82491b;
+      margin-bottom: 4px;
+      letter-spacing: 0.5px;
+    }
+
+    .cafe-subtitle {
+      font-size: 13px;
+      color: #5c381a;
+      margin-bottom: 22px;
+      font-weight: 500;
+    }
+
+    .input-group {
+      margin-bottom: 12px;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: 10px;
+      border: 1px solid #a87f54;
+      background: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      color: #3b2214;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-control::placeholder {
+      color: #7c6f64;
+      font-weight: 400;
+    }
+
+    .form-control:focus {
+      border-color: #5e3412;
+      box-shadow: 0 0 0 3px rgba(94, 52, 18, 0.15);
+    }
+
+    .btn-check-menu {
+      margin-top: 6px;
+      background: #a36a35;
+      color: #1f1108;
+      border: 1px solid #6e441e;
+      border-radius: 10px;
+      padding: 11px 32px;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+      box-shadow: 0 4px 10px rgba(59, 34, 20, 0.12);
+    }
+
+    .btn-check-menu:hover {
+      background: #8f5a29;
+      color: #ffffff;
+    }
+
+    .btn-check-menu:active {
+      transform: scale(0.98);
+    }
+
+    .demo-link {
+      display: inline-block;
+      margin-top: 16px;
+      background: none;
+      border: none;
+      color: #4a2a10;
+      font-size: 12px;
+      font-weight: 700;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .demo-link:hover {
+      color: #24130a;
+    }
+
+    /* Discreet Admin Link in Bottom Corner */
+    .discreet-admin-link {
+      position: fixed;
+      bottom: 12px;
+      right: 16px;
+      z-index: 30;
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(36, 19, 10, 0.55);
+      padding: 5px 10px;
+      border-radius: 999px;
+      opacity: 0.45;
+      transition: opacity 0.2s ease, background 0.2s ease;
+    }
+
+    .discreet-admin-link:hover {
+      opacity: 1;
+      background: rgba(36, 19, 10, 0.88);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="login-stage">
+    <!-- Left Steam Illustration -->
+    <svg class="steam-left" viewBox="0 0 180 380" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M92 365 C65 320, 128 285, 118 245 C108 205, 22 200, 28 135 C34 75, 138 78, 148 25 C152 45, 142 82, 92 98 C45 112, 55 168, 112 195 C155 215, 148 265, 102 300 C82 315, 86 345, 92 365 Z" fill="#c7b5a8"/>
+      <path d="M78 245 C22 225, 12 180, 25 148 C22 182, 42 212, 85 232 Z" fill="#c7b5a8"/>
+      <path d="M98 188 C62 162, 68 122, 112 108 C142 98, 152 78, 154 62 C158 88, 142 112, 112 122 C78 134, 76 164, 98 188 Z" fill="#c7b5a8"/>
+    </svg>
+
+    <!-- Right Steam Illustration -->
+    <svg class="steam-right" viewBox="0 0 80 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M44 150 C32 128, 56 112, 48 92 C40 72, 18 70, 24 44 C30 22, 58 24, 62 6 C64 18, 56 32, 40 38 C24 44, 28 64, 48 76 C64 86, 60 108, 46 122 C38 130, 40 142, 44 150 Z" fill="#c7b5a8"/>
+      <path d="M36 105 C14 95, 12 72, 22 58 C18 74, 24 88, 38 98 Z" fill="#c7b5a8"/>
+    </svg>
+
+    <!-- Bottom Coffee Beans Floor -->
+    <div class="bean-floor"></div>
+
+    <!-- Center Login Card -->
+    <section class="login-card">
+      <!-- Three Glossy Coffee Beans -->
+      <svg class="beans-top-badge" width="104" height="72" viewBox="0 0 104 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <g transform="translate(56, 20) rotate(-42)">
+          <ellipse cx="0" cy="0" rx="20" ry="12" fill="#6e3d1e" stroke="#2c1608" stroke-width="2"/>
+          <path d="M-16 1 Q0 -4 16 1" stroke="#2c1608" stroke-width="2" fill="none"/>
+          <path d="M-10 -5 Q0 -8 10 -4" stroke="#9e623a" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </g>
+        <g transform="translate(32, 46) rotate(14)">
+          <ellipse cx="0" cy="0" rx="21" ry="13" fill="#7a4523" stroke="#2c1608" stroke-width="2"/>
+          <path d="M-17 0 Q0 5 17 0" stroke="#2c1608" stroke-width="2" fill="none"/>
+          <path d="M-11 -6 Q0 -9 11 -5" stroke="#a66840" stroke-width="2" stroke-linecap="round" fill="none"/>
+        </g>
+        <g transform="translate(74, 43) rotate(-20)">
+          <ellipse cx="0" cy="0" rx="16" ry="10" fill="#6b3a1c" stroke="#2c1608" stroke-width="2"/>
+          <path d="M-13 0 Q0 -3 13 0" stroke="#2c1608" stroke-width="2" fill="none"/>
+          <path d="M-8 -4 Q0 -6 8 -3" stroke="#9c5f37" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        </g>
+      </svg>
+
+      <h1 class="cafe-title">Dr. Cafe</h1>
+      <p class="cafe-subtitle">Freshly brewed. Order here.</p>
+
+      <form id="customerLoginForm">
+        <div class="input-group">
+          <input
+            type="text"
+            id="customerName"
+            class="form-control"
+            placeholder="Type Customer name"
+            autocomplete="off"
+            required
+          />
+        </div>
+
+        <div class="input-group">
+          <select id="diningOption" class="form-control">
+            <option value="Dine-in">Dine-in</option>
+            <option value="Take-out">Take-out</option>
+          </select>
+        </div>
+
+        <button type="submit" class="btn-check-menu">Check Menu</button>
+      </form>
+
+      <button type="button" class="demo-link" onclick="fillDemoCustomer()">
+        Quick Demo: Dan (Dine-in)
+      </button>
+    </section>
+  </main>
+
+  <!-- Subtle Staff Access -->
+  <a href="AdminLogin.html" class="discreet-admin-link">Staff</a>
+
+  <script>
+    document.getElementById("customerLoginForm").addEventListener("submit", function (event) {
+      event.preventDefault();
+      const nameInput = document.getElementById("customerName").value.trim();
+      const diningOption = document.getElementById("diningOption").value;
+
+      localStorage.setItem("drcafe_customer", JSON.stringify({
+        name: nameInput || "Guest",
+        diningOption: diningOption,
+        table: diningOption === "Take-out" ? "Take-out" : "Table 8",
+        loginTime: new Date().toISOString()
+      }));
+
+      window.location.href = "Menu.html";
+    });
+
+    function fillDemoCustomer() {
+      document.getElementById("customerName").value = "Dan";
+      document.getElementById("diningOption").value = "Dine-in";
+    }
+  </script>
+</body>
+</html>
